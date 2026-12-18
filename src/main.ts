@@ -967,6 +967,7 @@ async function bootstrap(): Promise<void> {
     },
     onEditProfile: () => profileEditor.open(),
     onOpenSettings: () => openSettings(),
+    onOpenShortcuts: () => showShortcuts(),
   });
   document.body.appendChild(profilePopover.element);
 

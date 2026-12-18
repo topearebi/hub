@@ -17,20 +17,25 @@ colors:
   control-border: '#64748b'
 typography:
   display:
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     fontSize: '2.5rem'
     fontWeight: 700
     lineHeight: 1.25
   title:
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     fontSize: '1.25rem'
     fontWeight: 600
     lineHeight: 1.25
   body:
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     fontSize: '1rem'
     fontWeight: 400
     lineHeight: 1.5
+  reading:
+    fontFamily: "'Literata', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif"
+    fontSize: '1rem'
+    fontWeight: 400
+    lineHeight: 1.65
   meta:
     fontFamily: "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
     fontSize: '0.75rem'

@@ -22,6 +22,7 @@ export interface ProfilePopoverCallbacks {
   onAdd: () => void;
   onEditProfile: () => void;
   onOpenSettings: () => void;
+  onOpenShortcuts?: () => void;
 }
 
 export class ProfilePopover {
@@ -155,6 +156,14 @@ export class ProfilePopover {
         this.close();
       }),
     );
+    if (this.callbacks.onOpenShortcuts) {
+      this.element.appendChild(
+        this.action(t('app.shortcuts'), () => {
+          this.close();
+          this.callbacks.onOpenShortcuts?.();
+        }),
+      );
+    }
   }
 
   private action(label: string, handler: () => void): HTMLElement {

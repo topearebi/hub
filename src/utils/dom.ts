@@ -189,7 +189,7 @@ export function hubLogoSvg(options: HubLogoOptions = {}): SVGSVGElement {
     const bg = document.createElementNS(SVG_NS, 'rect');
     bg.setAttribute('width', '512');
     bg.setAttribute('height', '512');
-    bg.setAttribute('rx', '112');
+    bg.setAttribute('rx', '96');
     bg.setAttribute('class', 'hub-logo__bg');
     node.appendChild(bg);
   }
@@ -197,27 +197,31 @@ export function hubLogoSvg(options: HubLogoOptions = {}): SVGSVGElement {
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('class', 'hub-logo__mark');
 
-  const squares = [
-    [132, 132, 1],
-    [276, 132, 0.55],
-    [132, 276, 0.55],
-    [276, 276, 0.3],
-  ] as const;
+  const bars: ReadonlyArray<[number, number, number, number, number]> = [
+    [124, 124, 64, 264, 12],
+    [324, 124, 64, 264, 12],
+    [188, 228, 136, 56, 8],
+  ];
 
-  for (const [x, y, op] of squares) {
+  for (const [x, y, w, h, rx] of bars) {
     const rect = document.createElementNS(SVG_NS, 'rect');
     rect.setAttribute('x', String(x));
     rect.setAttribute('y', String(y));
-    rect.setAttribute('width', '104');
-    rect.setAttribute('height', '104');
-    rect.setAttribute('rx', '26');
-    if (op < 1) {
-      rect.setAttribute('opacity', String(op));
-    }
+    rect.setAttribute('width', String(w));
+    rect.setAttribute('height', String(h));
+    rect.setAttribute('rx', String(rx));
     g.appendChild(rect);
   }
 
+  const accent = document.createElementNS(SVG_NS, 'rect');
+  accent.setAttribute('x', '228');
+  accent.setAttribute('y', '124');
+  accent.setAttribute('width', '56');
+  accent.setAttribute('height', '56');
+  accent.setAttribute('rx', '12');
+  accent.setAttribute('class', 'hub-logo__accent');
   node.appendChild(g);
+  node.appendChild(accent);
   return node;
 }
 
