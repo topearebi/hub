@@ -1,0 +1,190 @@
+{
+  "version": "1.0.0",
+  "defaultLight": "earthy-forest",
+  "defaultDark": "magic",
+  "aliases": {
+    "earthy": "earthy-forest",
+    "forest": "earthy-forest",
+    "typewriter": "monograph",
+    "botanical": "flowery",
+    "magic-midnight": "magic"
+  },
+  "themes": [
+    {
+      "id": "earthy-forest",
+      "name": "Earthy Forest",
+      "mode": "light",
+      "pair": "magic",
+      "audioProfile": "earthy",
+      "assets": {
+        "tokens": "themes/earthy-forest/tokens.css",
+        "motifs": "themes/earthy-forest/motifs.svg"
+      },
+      "traits": {
+        "ambientPattern": true,
+        "celebration": "leaves"
+      }
+    },
+    {
+      "id": "monograph",
+      "name": "Monograph",
+      "mode": "light",
+      "pair": "magic",
+      "audioProfile": "monograph",
+      "assets": {
+        "tokens": "themes/monograph/tokens.css"
+      },
+      "traits": {
+        "ambientPattern": false,
+        "celebration": "stamp"
+      }
+    },
+    {
+      "id": "flowery",
+      "name": "Flowery",
+      "mode": "light",
+      "pair": "magic",
+      "audioProfile": "flowery",
+      "assets": {
+        "tokens": "themes/flowery/tokens.css",
+        "motifs": "themes/flowery/motifs.svg"
+      },
+      "traits": {
+        "ambientPattern": true,
+        "celebration": "petals"
+      }
+    },
+    {
+      "id": "magic",
+      "name": "Magic",
+      "mode": "dark",
+      "pair": "earthy-forest",
+      "audioProfile": "magic",
+      "assets": {
+        "tokens": "themes/magic/tokens.css",
+        "motifs": "themes/magic/motifs.svg"
+      },
+      "traits": {
+        "ambientPattern": true,
+        "celebration": "stars"
+      }
+    }
+  ],
+  "tokens": {
+    "--theme-color": {
+      "role": "chrome",
+      "whenToUse": "Opaque 6-digit hex for <meta name=\"theme-color\"> and iOS status bar sync.",
+      "whenNotToUse": "Never use alpha channels or oklch() here."
+    },
+    "--bg-sunken": {
+      "role": "surface",
+      "whenToUse": "Recessed sidebars, navigation rails, and input wells in dense layouts (Hub, ReadOver).",
+      "whenNotToUse": "Do not use for primary page background or raised modals."
+    },
+    "--bg-canvas": {
+      "role": "surface",
+      "whenToUse": "Primary viewport background on <html>/<body>.",
+      "whenNotToUse": "Never use pure #000000 or #FFFFFF."
+    },
+    "--bg-surface": {
+      "role": "surface",
+      "whenToUse": "Default cards, panels, and reading sheets.",
+      "whenNotToUse": "Do not stack on top of --bg-elevated."
+    },
+    "--bg-elevated": {
+      "role": "surface",
+      "whenToUse": "Modals, popovers, dropdowns, and raised interactive cards.",
+      "whenNotToUse": "Do not use as the base page canvas."
+    },
+    "--text-primary": {
+      "role": "ink",
+      "whenToUse": "Primary body copy, headings, and reading text.",
+      "whenNotToUse": "Do not place on filled --accent or --status-* buttons.",
+      "contrastPairs": ["--bg-canvas", "--bg-surface", "--highlight-bg"]
+    },
+    "--text-secondary": {
+      "role": "ink",
+      "whenToUse": "Subheadings, field labels, and supporting descriptions.",
+      "whenNotToUse": "Avoid for long-form reading paragraphs.",
+      "contrastPairs": ["--bg-canvas"]
+    },
+    "--text-muted": {
+      "role": "ink",
+      "whenToUse": "Timestamps, metadata, and secondary captions.",
+      "whenNotToUse": "Do not use for primary actions or critical warnings.",
+      "contrastPairs": ["--bg-canvas"]
+    },
+    "--border-subtle": {
+      "role": "border",
+      "whenToUse": "Hairline dividers and passive card outlines.",
+      "whenNotToUse": "Do not rely on it for interactive control boundaries."
+    },
+    "--border-strong": {
+      "role": "border",
+      "whenToUse": "Active inputs, toggles, and emphasized structural borders.",
+      "whenNotToUse": "Do not use for keyboard focus rings (use --focus-ring).",
+      "contrastPairs": ["--bg-canvas"]
+    },
+    "--focus-ring": {
+      "role": "border",
+      "whenToUse": "Keyboard :focus-visible outlines.",
+      "whenNotToUse": "Do not hide or override with outline: none without replacement.",
+      "contrastPairs": ["--bg-canvas"]
+    },
+    "--accent": {
+      "role": "action",
+      "whenToUse": "Primary CTA fills, active states, and links.",
+      "whenNotToUse": "Never pair with hardcoded white text; always pair with --accent-ink.",
+      "contrastPairs": ["--bg-canvas"]
+    },
+    "--accent-hover": {
+      "role": "action",
+      "whenToUse": "Hover and pressed states on --accent controls.",
+      "whenNotToUse": "Do not use as a resting background."
+    },
+    "--accent-soft": {
+      "role": "action",
+      "whenToUse": "Tinted washes for selected rows, active pills, and subtle badges.",
+      "whenNotToUse": "Do not use as a high-emphasis CTA fill."
+    },
+    "--accent-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text and icons on --accent and --accent-hover.",
+      "whenNotToUse": "Do not use on --bg-canvas.",
+      "contrastPairs": ["--accent"]
+    },
+    "--status-ok": {
+      "role": "feedback",
+      "whenToUse": "Positive state fills (Reflex correct, task done). Always pair with an icon or text.",
+      "whenNotToUse": "Never rely on color alone in green themes."
+    },
+    "--status-ok-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text/icons on --status-ok.",
+      "whenNotToUse": "Do not hardcode white or black.",
+      "contrastPairs": ["--status-ok"]
+    },
+    "--status-err": {
+      "role": "feedback",
+      "whenToUse": "Destructive actions, validation errors, and Reflex misses.",
+      "whenNotToUse": "Do not use for neutral alerts."
+    },
+    "--status-err-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text/icons on --status-err.",
+      "whenNotToUse": "Do not hardcode white or black.",
+      "contrastPairs": ["--status-err"]
+    },
+    "--status-warn": {
+      "role": "feedback",
+      "whenToUse": "Caution banners, countdown warnings, and pending states.",
+      "whenNotToUse": "Do not use for destructive errors."
+    },
+    "--status-warn-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text/icons on --status-warn.",
+      "whenNotToUse": "Do not assume light ink; yellow fills require dark ink.",
+      "contrastPairs": ["--status-warn"]
+    }
+  }
+}

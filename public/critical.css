@@ -13,11 +13,11 @@
 }
 
 html {
-  background-color: #faf7f2;
+  background-color: #f3f2e9;
 }
 
 @media (prefers-color-scheme: dark) {
   html {
-    background-color: #181716;
+    background-color: #161528;
   }
 }

@@ -10,7 +10,7 @@ import prettier from 'eslint-config-prettier';
  */
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'src/vendor/themes/**'],
+    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'vendor/ui-themes/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -41,6 +41,17 @@ export default tseslint.config(
           ],
         },
       ],
+    },
+  },
+  {
+    // Pre-paint anti-FOUC bootstrap script runs in the browser global scope.
+    files: ['public/theme-init.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        localStorage: 'readonly',
+      },
     },
   },
   {

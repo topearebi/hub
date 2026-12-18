@@ -1,0 +1,27 @@
+{
+  "name": "ui-themes",
+  "version": "1.0.0",
+  "commit": "acc3c28f7a64a4026c4c948f2b5cf63a5d505789",
+  "syncedAt": "2026-12-18T21:35:59.227Z",
+  "integrity": "sha256-95055abccf9e54c7c1d285b4685afa8cb8cb3cdf1c726e7f3cddcae5be205be2",
+  "fileCount": 17,
+  "files": [
+    "INTEGRATION.md",
+    "js/audio-engine.js",
+    "js/theme-engine.js",
+    "themes/earthy-forest/BRIEF.md",
+    "themes/earthy-forest/motifs.svg",
+    "themes/earthy-forest/tokens.css",
+    "themes/flowery/BRIEF.md",
+    "themes/flowery/motifs.svg",
+    "themes/flowery/tokens.css",
+    "themes/magic/BRIEF.md",
+    "themes/magic/motifs.svg",
+    "themes/magic/tokens.css",
+    "themes/manifest.json",
+    "themes/monograph/BRIEF.md",
+    "themes/monograph/tokens.css",
+    "tokens/contract.css",
+    "tokens/core.css"
+  ]
+}

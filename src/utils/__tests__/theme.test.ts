@@ -4,6 +4,7 @@ import {
   categoryRibbonIndex,
   DEFAULT_VISUAL_THEME,
   nextVisualTheme,
+  normalizeVisualTheme,
   watchSystemColorMode,
 } from '../theme';
 import { DEFAULT_APP_CONFIG, SYNCABLE_COLLECTIONS } from '../../types/schemas';
@@ -14,18 +15,22 @@ describe('visual theme controller', () => {
     document.documentElement.removeAttribute('data-mode');
     const meta = document.createElement('meta');
     meta.setAttribute('name', 'theme-color');
-    meta.setAttribute('content', '#000000');
+    meta.setAttribute('content', '#f3f2e9');
     document.head.replaceChildren(meta);
   });
 
-  it('sets orthogonal data-theme and resolved data-mode attributes', () => {
-    const res = applyVisualTheme('tabbed-manual', 'dark');
-    expect(res).toEqual({ theme: 'tabbed-manual', mode: 'dark' });
-    expect(document.documentElement.getAttribute('data-theme')).toBe('tabbed-manual');
+  it('applies dark paired theme when dark mode is requested on a light theme', () => {
+    const res = applyVisualTheme('earthy-forest', 'dark');
+    expect(res).toEqual({ theme: 'magic', mode: 'dark' });
+    expect(document.documentElement.getAttribute('data-theme')).toBe('magic');
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
-      '#09090b',
-    );
+  });
+
+  it('maps legacy and manifest theme aliases cleanly', () => {
+    expect(normalizeVisualTheme('monograph-index')).toBe('monograph');
+    expect(normalizeVisualTheme('tabbed-manual')).toBe('earthy-forest');
+    expect(normalizeVisualTheme('reading-lamp')).toBe('flowery');
+    expect(normalizeVisualTheme('magic-midnight')).toBe('magic');
   });
 
   it('falls back to DEFAULT_VISUAL_THEME for unknown theme ids', () => {
@@ -50,24 +55,27 @@ describe('visual theme controller', () => {
       },
     }));
 
-    applyVisualTheme('monograph-index', 'auto');
+    applyVisualTheme('monograph', 'auto');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('monograph');
     expect(document.documentElement.getAttribute('data-mode')).toBe('light');
 
     const unsub = watchSystemColorMode(() => {
-      applyVisualTheme('monograph-index', 'auto');
+      applyVisualTheme('monograph', 'auto');
     });
 
     matches = true;
     for (const fn of listeners) fn();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('magic');
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
     unsub();
     vi.unstubAllGlobals();
   });
 
-  it('cycles through registered visual themes', () => {
-    expect(nextVisualTheme('monograph-index')).toBe('tabbed-manual');
-    expect(nextVisualTheme('tabbed-manual')).toBe('reading-lamp');
-    expect(nextVisualTheme('reading-lamp')).toBe('monograph-index');
+  it('cycles through registered ui-themes v1.0.0 themes', () => {
+    expect(nextVisualTheme('earthy-forest')).toBe('monograph');
+    expect(nextVisualTheme('monograph')).toBe('flowery');
+    expect(nextVisualTheme('flowery')).toBe('magic');
+    expect(nextVisualTheme('magic')).toBe('earthy-forest');
   });
 
   it('hashes category ids deterministically into [0, paletteSize)', () => {
@@ -79,7 +87,7 @@ describe('visual theme controller', () => {
   });
 
   it('keeps visual_theme local-only in AppConfig and out of syncable collections', () => {
-    expect(DEFAULT_APP_CONFIG.visual_theme).toBe('monograph-index');
+    expect(DEFAULT_APP_CONFIG.visual_theme).toBe('earthy-forest');
     expect(SYNCABLE_COLLECTIONS).not.toContain('config');
     expect(SYNCABLE_COLLECTIONS).not.toContain('visual_theme');
   });

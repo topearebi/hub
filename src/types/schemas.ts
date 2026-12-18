@@ -357,7 +357,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   github_branch: 'main',
   github_file_path: '.hub/data.json',
   theme: 'auto',
-  visual_theme: 'monograph-index',
+  visual_theme: 'earthy-forest',
   pinned_drawers: {
     tasks: false,
     notes: false,

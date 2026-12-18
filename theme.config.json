@@ -1,0 +1,11 @@
+{
+  "app": "hub",
+  "defaultTheme": "earthy-forest",
+  "motionProfile": "hub",
+  "modules": {
+    "reading": false,
+    "ambientPattern": true,
+    "audio": false,
+    "motifs": false
+  }
+}

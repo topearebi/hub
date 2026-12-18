@@ -4,13 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#162032" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f2e9" />
     <meta name="description" content="Hub — a local-first browser launchpad." />
-    <!-- Pre-paint background: an external critical stylesheet (inline <style> is
-         forbidden by AGENTS.md) prevents a light flash for dark-theme users
-         before the hashed bundle loads. -->
+    <!-- Pre-paint background + anti-FOUC theme attribute (external files to satisfy strict CSP). -->
     <link rel="stylesheet" href="./critical.css" />
+    <script src="./theme-init.js"></script>
 
     <!-- Standalone / installed-app metadata (G-51). -->
     <meta name="mobile-web-app-capable" content="yes" />
@@ -18,7 +16,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Hub" />
 
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link id="ui-favicon" rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="mask-icon" href="./icon.svg" color="#b04a2e" />
@@ -62,7 +60,7 @@
 
     <title>Hub</title>
   </head>
-  <body>
+  <body data-motion-profile="hub">
     <div id="app"></div>
     <noscript>Hub requires JavaScript to run.</noscript>
     <script type="module" src="/src/main.ts"></script>

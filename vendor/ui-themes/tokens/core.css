@@ -1,0 +1,83 @@
+/* ==========================================================================
+   ui-themes v1.0.0 — Theme-Agnostic Core Utilities & Motion Budgets
+   ========================================================================== */
+
+@layer ui-themes.contract {
+  :root {
+    /* Native OS CJK stack (zero web-font payload; pair with explicit BCP-47 lang tags) */
+    --font-cjk-sans:
+      "Hiragino Sans", "PingFang SC", "PingFang TC", "Yu Gothic",
+      "Microsoft YaHei", "Microsoft JhengHei", "Apple SD Gothic Neo",
+      "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK KR", sans-serif;
+
+    /* Theme-agnostic spacing scale */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+
+    /* Computed motion helpers consumed by app transitions */
+    --motion-time: calc(var(--motion-duration) * var(--motion-scalar));
+    --motion-shift-sm: calc(4px * var(--motion-distance));
+    --motion-shift-md: calc(12px * var(--motion-distance));
+  }
+
+  /* Baseline canvas binding */
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* WCAG 2.2 keyboard focus ring */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* --- Per-App Cognitive Motion Budgets (apply on <body>) --- */
+  [data-motion-profile="readover"] {
+    --motion-scalar: 0.4;
+    --motion-distance: 0.25;
+  }
+
+  [data-motion-profile="rally"] {
+    --motion-scalar: 1;
+    --motion-distance: 1;
+  }
+
+  [data-motion-profile="hub"] {
+    --motion-scalar: 0.6;
+    --motion-distance: 0.5;
+  }
+
+  [data-motion-profile="reflex"] {
+    --motion-scalar: 0.25;
+    --motion-distance: 0;
+  }
+
+  /* --- "Degrade, Not Delete" Reduced Motion --- */
+  [data-motion="reduced"] {
+    --motion-scalar: 0.001;
+    --motion-distance: 0;
+  }
+
+  [data-motion="reduced"] [data-ambient-loop] {
+    animation-play-state: paused !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-motion-profile] {
+      --motion-scalar: 0.001;
+      --motion-distance: 0;
+    }
+
+    [data-ambient-loop] {
+      animation-play-state: paused !important;
+    }
+  }
+}
