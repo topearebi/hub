@@ -593,6 +593,16 @@ async function bootstrap(): Promise<void> {
     },
     onImport: () => openSettings(true),
     onManageCategories: () => categoryManager.open(),
+    onTogglePin: async (bookmark) => {
+      const updated: BookmarkItem = {
+        ...bookmark,
+        pinned: !bookmark.pinned,
+        updated_at: Date.now(),
+      };
+      if (!updated.pinned) delete updated.pinned;
+      await store.upsertBookmark(updated);
+      bookmarksView.render();
+    },
     onResize: async (bookmark, size) => {
       const updated: BookmarkItem = {
         ...bookmark,

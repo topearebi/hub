@@ -158,6 +158,7 @@ describe('Bookmark card touch parity (G-22, G-23, G-33)', () => {
     callbacks.onReorderBookmarks.mockImplementation(() => {
       throw new Error('storage');
     });
+    arrange();
     view.element.querySelector<HTMLButtonElement>('.tile__more')!.click();
     Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'))
       .find((node) => node.textContent === 'Move down')!

@@ -10,7 +10,16 @@ import { precachePlugin } from './scripts/vite-plugin-precache';
  */
 export default defineConfig({
   base: './',
-  plugins: [precachePlugin()],
+  plugins: [
+    precachePlugin(),
+    {
+      name: 'hub-dev-csp',
+      apply: 'serve',
+      transformIndexHtml(html) {
+        return html.replace("style-src 'self';", "style-src 'self' 'unsafe-inline';");
+      },
+    },
+  ],
   build: {
     target: 'es2022',
     manifest: 'asset-manifest.json',

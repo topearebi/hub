@@ -17,7 +17,6 @@ import { initialOf } from '../utils/text';
 import { showToast } from './toast';
 import type { BookmarkCardSize, BookmarkItem, CategoryItem } from '../types/schemas';
 
-const ICON_RESIZE = 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7';
 /** Long-press duration (ms) that opens the tile menu on touch (G-23). */
 const LONG_PRESS_MS = 500;
 
@@ -175,6 +174,8 @@ export interface BookmarksCallbacks {
   onImport: () => void;
   /** Open the category manager. */
   onManageCategories: () => void;
+  /** Toggle pinned favorite status on a bookmark. */
+  onTogglePin?: (bookmark: BookmarkItem) => void;
   /** Resize a bookmark tile card footprint. */
   onResize?: (bookmark: BookmarkItem, size: BookmarkCardSize) => void;
   /** Toggle category collapsed state. */
@@ -196,11 +197,10 @@ export function populateBookmarkContent(
     className: 'tile__body',
     children: [el('span', { className: 'tile__title', text: bookmark.title })],
   });
-  if (size !== 'small') {
-    const host = hostnameOf(bookmark.url);
-    if (host) body.appendChild(el('span', { className: 'tile__host', text: host }));
-    if (bookmark.description)
-      body.appendChild(el('p', { className: 'tile__description', text: bookmark.description }));
+  const host = hostnameOf(bookmark.url);
+  if (host) body.appendChild(el('span', { className: 'tile__host', text: host }));
+  if (size !== 'small' && bookmark.description) {
+    body.appendChild(el('p', { className: 'tile__description', text: bookmark.description }));
   }
   open.append(renderBookmarkIcon(bookmark), body);
   if (bookmark.hotkey)
@@ -284,6 +284,8 @@ export class BookmarksView {
   private readonly tileNodes: HTMLElement[] = [];
   private contextMenu: Menu | null = null;
   private arranging = false;
+  private activeCategoryFilter: string | null = null;
+  private viewMode: 'grid' | 'list' = 'grid';
   private dragFrame: number | null = null;
   private pendingRender = false;
   private expandCategoryId: string | null = null;
@@ -303,6 +305,13 @@ export class BookmarksView {
     private readonly store: BookmarksStore,
     private readonly callbacks: BookmarksCallbacks,
   ) {
+    try {
+      if (localStorage.getItem('hub-bookmark-view') === 'list') {
+        this.viewMode = 'list';
+      }
+    } catch {
+      /* Ignore storage errors in restricted contexts */
+    }
     this.element = el('div', { className: 'bookmarks' });
     const escape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape' && this.arranging && !this.contextMenu) {
@@ -325,6 +334,7 @@ export class BookmarksView {
     this.closeContextMenu();
     clearChildren(this.element);
     this.element.classList.toggle('bookmarks--arranging', this.arranging);
+    this.element.classList.toggle('bookmarks--list', this.viewMode === 'list');
     if (this.arranging) {
       this.element.appendChild(
         el('div', {
@@ -344,14 +354,87 @@ export class BookmarksView {
       return;
     }
 
-    const recents = this.store.getRecentBookmarks(6);
-    if (recents.length > 0) {
-      this.element.appendChild(this.renderSection(t('bookmarks.recentlyUsed'), recents, true));
+    const categories = this.store.sortedCategories;
+    const populatedCategories = categories.filter(
+      (c) => this.store.getBookmarksByCategory(c.id).length > 0 || this.arranging,
+    );
+    if (
+      this.activeCategoryFilter &&
+      !populatedCategories.some((c) => c.id === this.activeCategoryFilter)
+    ) {
+      this.activeCategoryFilter = null;
     }
 
-    const categories = this.store.sortedCategories;
+    // Controls bar: Category Filter Pills + Grid/List View Toggle
+    const controls = el('div', { className: 'bookmarks__controls' });
+    if (populatedCategories.length > 1) {
+      const pills = el('div', {
+        className: 'bookmarks__filter-pills',
+        attrs: { role: 'group', 'aria-label': t('bookmarks.filterAria') },
+      });
+      const makePill = (label: string, catId: string | null) => {
+        const active = this.activeCategoryFilter === catId;
+        const pill = el('button', {
+          className: `bookmarks__filter-pill${active ? ' is-active' : ''}`,
+          text: label,
+          attrs: { type: 'button', 'aria-pressed': active ? 'true' : 'false' },
+        });
+        pill.addEventListener('click', () => {
+          this.activeCategoryFilter = catId;
+          this.render();
+        });
+        return pill;
+      };
+      pills.appendChild(makePill(t('bookmarks.filterAll'), null));
+      for (const cat of populatedCategories) {
+        pills.appendChild(makePill(cat.name, cat.id));
+      }
+      controls.appendChild(pills);
+    }
+
+    const viewToggle = el('div', {
+      className: 'bookmarks__view-toggle',
+      attrs: { role: 'group', 'aria-label': t('bookmarks.viewModeAria') },
+      children: (['grid', 'list'] as const).map((mode) => {
+        const active = this.viewMode === mode;
+        const b = el('button', {
+          className: `bookmarks__view-btn${active ? ' is-active' : ''}`,
+          text: mode === 'grid' ? t('bookmarks.viewGrid') : t('bookmarks.viewList'),
+          attrs: { type: 'button', 'aria-pressed': active ? 'true' : 'false', 'data-view': mode },
+        });
+        b.addEventListener('click', () => {
+          if (this.viewMode === mode) return;
+          this.viewMode = mode;
+          try {
+            localStorage.setItem('hub-bookmark-view', mode);
+          } catch {
+            /* Ignore storage errors */
+          }
+          this.render();
+        });
+        return b;
+      }),
+    });
+    controls.appendChild(viewToggle);
+    this.element.appendChild(controls);
+
+    if (!this.activeCategoryFilter) {
+      const pinned = bookmarks.filter((b) => b.pinned);
+      if (pinned.length > 0) {
+        this.element.appendChild(this.renderSection(t('bookmarks.pinned'), pinned, true));
+      }
+
+      const recents = this.store.getRecentBookmarks(6);
+      if (recents.length > 0) {
+        this.element.appendChild(this.renderSection(t('bookmarks.recentlyUsed'), recents, true));
+      }
+    }
+
     const knownCategoryIds = new Set(categories.map((c) => c.id));
     for (const category of categories) {
+      if (this.activeCategoryFilter && category.id !== this.activeCategoryFilter) {
+        continue;
+      }
       const items = this.store.getBookmarksByCategory(category.id);
       if (items.length === 0 && !this.arranging) {
         continue;
@@ -359,11 +442,13 @@ export class BookmarksView {
       this.element.appendChild(this.renderSection(category.name, items, false, category));
     }
 
-    const uncategorized = bookmarks.filter((b) => !knownCategoryIds.has(b.category_id));
-    if (uncategorized.length > 0) {
-      this.element.appendChild(
-        this.renderSection(t('bookmarks.uncategorized'), uncategorized, false),
-      );
+    if (!this.activeCategoryFilter) {
+      const uncategorized = bookmarks.filter((b) => !knownCategoryIds.has(b.category_id));
+      if (uncategorized.length > 0) {
+        this.element.appendChild(
+          this.renderSection(t('bookmarks.uncategorized'), uncategorized, false),
+        );
+      }
     }
 
     // Roving tabindex: only the first tile is in the Tab order (G-33).
@@ -537,30 +622,7 @@ export class BookmarksView {
 
     const actionsWrapper = el('div', { className: 'tile__actions' });
 
-    // Actions on non-recents: drag handle, cycle size
-    if (!isRecents) {
-      const sizeKey =
-        size === 'small'
-          ? 'bookmarks.sizeSmall'
-          : size === 'wide'
-            ? 'bookmarks.sizeWide'
-            : 'bookmarks.sizeLarge';
-      const cycleLabel = t('bookmarks.cycleSize', { size: t(sizeKey) });
-      const cycleButton = iconBtn(
-        ICON_RESIZE,
-        cycleLabel,
-        (event) => {
-          event.stopPropagation();
-          this.callbacks.onResize?.(bookmark, NEXT_CARD_SIZE[size]);
-        },
-        'icon-button tile__cycle-size',
-        18,
-      );
-      cycleButton.title = cycleLabel;
-      actionsWrapper.appendChild(cycleButton);
-    }
-
-    // A visible, always-present "more" affordance (G-22, G-23).
+    // A single quiet "more" affordance (G-22, G-23); resizing lives inside the menu.
     const moreButton = iconBtn(
       ICON_MORE,
       t('common.actionsFor', { name: bookmark.title }),
@@ -636,86 +698,152 @@ export class BookmarksView {
   private openContextMenu(bookmark: BookmarkItem, x: number, y: number): void {
     this.closeContextMenu();
 
-    const targets = [bookmark.url, ...(bookmark.alternate_urls ?? [])];
-    const items: MenuItemSpec[] = targets.map((url, index) => ({
-      label:
-        index === 0
-          ? t('bookmarks.openPrimary', { host: hostnameOf(url) })
-          : t('bookmarks.openMirror', { host: hostnameOf(url) }),
-      onSelect: () => this.callbacks.onOpenAlternate(bookmark, url),
-    }));
-
+    let header: HTMLElement | undefined;
     if (this.callbacks.onResize) {
+      const activeSize: BookmarkCardSize = bookmark.card_size ?? 'small';
       const sizes = [
         ['small', t('bookmarks.sizeSmall')],
         ['wide', t('bookmarks.sizeWide')],
         ['large', t('bookmarks.sizeLarge')],
       ] as const;
-      for (let i = 0; i < sizes.length; i++) {
-        const [sz, lbl] = sizes[i]!;
-        items.push({
-          label: lbl,
-          separatorBefore: i === 0,
-          onSelect: () => this.callbacks.onResize?.(bookmark, sz),
-        });
-      }
-    }
-
-    if (this.callbacks.onReorderBookmarks) {
-      items.push({
-        label: t('bookmarks.arrange'),
-        separatorBefore: true,
-        onSelect: () => this.setArranging(true),
-      });
-      const reorder = (dir: 'up' | 'down') => {
-        const u = computeBookmarkMoveWithin(this.store.activeBookmarks, bookmark.id, dir);
-        if (u) void this.persistMove(u);
-      };
-      items.push(
-        { label: t('bookmarks.moveUp'), separatorBefore: true, onSelect: () => reorder('up') },
-        { label: t('bookmarks.moveDown'), onSelect: () => reorder('down') },
-      );
-      for (const cat of this.store.sortedCategories) {
-        if (cat.id !== bookmark.category_id) {
-          items.push({
-            label: `${t('bookmarks.moveToCategory')} ${cat.name}`,
-            onSelect: () => {
-              const u = computeBookmarkMove(
-                this.store.activeBookmarks,
-                bookmark.id,
-                null,
-                cat.id,
-                'after',
-              );
-              if (u) void this.persistMove(u);
+      header = el('div', {
+        className: 'bookmark-menu__size-bar',
+        attrs: { role: 'group', 'aria-label': t('bookmarks.cycleSize', { size: activeSize }) },
+        children: sizes.map(([sz, lbl]) => {
+          const b = el('button', {
+            className: `bookmark-menu__size-btn${sz === activeSize ? ' is-active' : ''}`,
+            text: lbl.split(' ')[0] ?? lbl,
+            attrs: {
+              type: 'button',
+              title: lbl,
+              'aria-label': lbl,
+              'aria-pressed': sz === activeSize ? 'true' : 'false',
+              'data-size': sz,
             },
           });
-        }
-      }
+          b.addEventListener('click', (event) => {
+            event.stopPropagation();
+            this.closeContextMenu();
+            this.callbacks.onResize?.(bookmark, sz);
+          });
+          return b;
+        }),
+      });
+    }
+
+    const items: MenuItemSpec[] = [];
+
+    if (bookmark.alternate_urls?.length) {
+      const targets = [bookmark.url, ...bookmark.alternate_urls];
+      targets.forEach((url, index) => {
+        items.push({
+          label:
+            index === 0
+              ? t('bookmarks.openPrimary', { host: hostnameOf(url) })
+              : t('bookmarks.openMirror', { host: hostnameOf(url) }),
+          onSelect: () => this.callbacks.onOpenAlternate(bookmark, url),
+        });
+      });
+    }
+
+    if (this.callbacks.onTogglePin) {
+      items.push({
+        label: bookmark.pinned ? t('bookmarks.unpin') : t('bookmarks.pin'),
+        separatorBefore: items.length > 0,
+        onSelect: () => this.callbacks.onTogglePin?.(bookmark),
+      });
     }
 
     items.push(
       {
         label: t('bookmarks.edit'),
-        separatorBefore: true,
+        separatorBefore: items.length > 0 && !this.callbacks.onTogglePin,
         onSelect: () => this.callbacks.onEdit(bookmark),
       },
       { label: t('bookmarks.share'), onSelect: () => void this.shareBookmark(bookmark) },
-      {
-        label: t('common.delete'),
-        danger: true,
-        onSelect: () => this.callbacks.onDelete(bookmark),
-      },
     );
+
+    if (this.callbacks.onReorderBookmarks) {
+      const otherCategories = this.store.sortedCategories.filter(
+        (cat) => cat.id !== bookmark.category_id,
+      );
+      if (otherCategories.length > 0) {
+        items.push({
+          label: t('bookmarks.moveToCategory'),
+          separatorBefore: true,
+          onSelect: () => this.openCategoryMoveMenu(bookmark, otherCategories, x, y),
+        });
+      }
+      if (this.arranging) {
+        const reorder = (dir: 'up' | 'down') => {
+          const u = computeBookmarkMoveWithin(this.store.activeBookmarks, bookmark.id, dir);
+          if (u) void this.persistMove(u);
+        };
+        items.push(
+          {
+            label: t('bookmarks.moveUp'),
+            separatorBefore: otherCategories.length === 0,
+            onSelect: () => reorder('up'),
+          },
+          { label: t('bookmarks.moveDown'), onSelect: () => reorder('down') },
+        );
+      } else {
+        items.push({
+          label: t('bookmarks.arrange'),
+          separatorBefore: otherCategories.length === 0,
+          onSelect: () => this.setArranging(true),
+        });
+      }
+    }
+
+    items.push({
+      label: t('common.delete'),
+      danger: true,
+      separatorBefore: true,
+      onSelect: () => this.callbacks.onDelete(bookmark),
+    });
 
     // The shared Menu handles roving focus, arrow/Home/End/Escape keys,
     // type-ahead and viewport clamping (DESIGN.md §6.8).
     this.contextMenu = new Menu({
       label: t('common.actionsFor', { name: bookmark.title }),
+      ...(header ? { header } : {}),
       className: 'context-menu bookmark-menu',
       itemClassName: 'context-menu__item',
       separatorClassName: 'context-menu__separator',
       items,
+      onClose: () => {
+        this.contextMenu = null;
+      },
+    });
+    this.contextMenu.openAt(x, y);
+  }
+
+  private openCategoryMoveMenu(
+    bookmark: BookmarkItem,
+    categories: readonly CategoryItem[],
+    x: number,
+    y: number,
+  ): void {
+    this.closeContextMenu();
+    this.contextMenu = new Menu({
+      label: t('bookmarks.moveToCategory'),
+      className: 'context-menu bookmark-menu bookmark-menu--categories',
+      itemClassName: 'context-menu__item',
+      separatorClassName: 'context-menu__separator',
+      items: categories.map((cat) => ({
+        label: cat.name,
+        onSelect: () => {
+          const u = computeBookmarkMove(
+            this.store.activeBookmarks,
+            bookmark.id,
+            null,
+            cat.id,
+            'after',
+          );
+          if (u) void this.persistMove(u);
+        },
+      })),
       onClose: () => {
         this.contextMenu = null;
       },

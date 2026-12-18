@@ -106,6 +106,9 @@ export interface BookmarkItem extends SyncableEntity {
    */
   card_size?: BookmarkCardSize;
 
+  /** Pin this bookmark to the top Favorites strip for fixed muscle-memory access. */
+  pinned?: boolean;
+
   /** Optional secondary details, notes, or context for the bookmark. */
   description?: string;
 

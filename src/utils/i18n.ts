@@ -298,6 +298,14 @@ export const MESSAGES: Record<string, string> = {
   'bookmarks.moveUp': 'Move up',
   'bookmarks.moveDown': 'Move down',
   'bookmarks.moveToCategory': 'Move to category…',
+  'bookmarks.pinned': 'Pinned',
+  'bookmarks.pin': 'Pin to favorites',
+  'bookmarks.unpin': 'Unpin from favorites',
+  'bookmarks.filterAll': 'All',
+  'bookmarks.filterAria': 'Filter bookmarks by category',
+  'bookmarks.viewModeAria': 'Bookmark view mode',
+  'bookmarks.viewGrid': 'Grid',
+  'bookmarks.viewList': 'List',
 
   /* ---- Notes ---- */
   'notes.title': 'Scratchpad',

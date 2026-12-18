@@ -310,9 +310,14 @@ describe('BookmarksView context menu', () => {
     mirrorChips[0]?.click();
     expect(onOpenAlternate).toHaveBeenCalledWith(largeBookmark, 'https://mirror1.large.test');
 
-    // Cycle size button on wide tile cycles to large
-    const cycleBtn = q<HTMLButtonElement>(wideTile, '.tile__cycle-size');
-    cycleBtn.click();
+    // Open More menu on wide tile and pick Large from the inline segmented size bar
+    const moreBtn = q<HTMLButtonElement>(wideTile, '.tile__more');
+    moreBtn.click();
+    const largeSizeBtn = q<HTMLButtonElement>(
+      document.body,
+      '.bookmark-menu__size-btn[data-size="large"]',
+    );
+    largeSizeBtn.click();
     expect(onResize).toHaveBeenCalledWith(wideBookmark, 'large');
   });
 
@@ -552,12 +557,22 @@ describe('BookmarksView context menu', () => {
 
       expect(tileB1.querySelector('.tile__drag')).toBeNull();
 
-      // Test keyboard / more menu Move actions
+      // Enter Arrange mode via More menu, then use Move down
       const moreBtn = q<HTMLButtonElement>(tileB1, '.tile__more');
       moreBtn.click();
       await flush();
 
-      // Find the menu items
+      const initialItems = Array.from(
+        document.body.querySelectorAll<HTMLElement>('.context-menu__item'),
+      );
+      const arrangeItem = initialItems.find((it) => it.textContent?.includes('Arrange'));
+      expect(arrangeItem).toBeDefined();
+      arrangeItem!.click();
+      await flush();
+
+      moreBtn.click();
+      await flush();
+
       const menuItems = Array.from(
         document.body.querySelectorAll<HTMLElement>('.context-menu__item'),
       );
@@ -574,14 +589,24 @@ describe('BookmarksView context menu', () => {
       expect(b1Reordered?.order).toBe(1);
       expect(b2Reordered?.order).toBe(0);
 
-      // Open menu again to test Move to category
+      // Open menu again to test Move to category… picker
       moreBtn.click();
       await flush();
 
       const menuItems2 = Array.from(
         document.body.querySelectorAll<HTMLElement>('.context-menu__item'),
       );
-      const moveToOtherCat = menuItems2.find((it) => it.textContent?.includes('Other Category'));
+      const moveToCategoryTrigger = menuItems2.find((it) =>
+        it.textContent?.includes('Move to category'),
+      );
+      expect(moveToCategoryTrigger).toBeDefined();
+      moveToCategoryTrigger!.click();
+      await flush();
+
+      const catItems = Array.from(
+        document.body.querySelectorAll<HTMLElement>('.context-menu__item'),
+      );
+      const moveToOtherCat = catItems.find((it) => it.textContent?.includes('Other Category'));
       expect(moveToOtherCat).toBeDefined();
 
       moveToOtherCat!.click();

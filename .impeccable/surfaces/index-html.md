@@ -8,14 +8,14 @@ related_targets: []
 # Surface Brief: Hub Core Daily Loop
 
 - **Mode:** Operate
-- **Scope:** Shell + Launchpad (Header, Sync/Offline stamp, Omnibar, Recents, Bookmarks), Tasks, Notes, and orthogonal multi-theme switching (`monograph-index` + `tabbed-manual`).
+- **Scope:** Quiet-Header Bento Speed-Dial redesign — integrated top-bar omnibar, refined speed-dial bookmark cards (`small`, `wide`, `large`) with domain, mirror count, and hotkey pills, and calm persistent desktop panes / mobile tabs for Tasks & Notes inside `ui-themes` v1.0.0.
 - **Audience:** Single-user, multi-device individual using Hub mobile-first (`390×844`) one-handed and on desktop.
 
 ## Direction contract
 
-- **THESIS:** A local-first personal launchpad built on an orthogonal, portable semantic token contract (`data-theme` × `data-mode`), refusing generic rounded-card SaaS dashboards and dark hacker-terminal clichés.
-- **OWN-WORLD:** Default **Monograph Index** (deep slate-navy shell header, cool archival white ground, 1px hairline ledger rows, zero drop shadows, deterministic `category.id`-hashed category ribbons, cobalt reserved strictly for active focus, explicit stamped status badges) paired with **Tabbed Manual** (full-strength color-coded section tabs/headers for Links, Tasks, Notes with `90ms steps(2, end)` transitions).
-- **STORY:** The user opens Hub offline or online, immediately sees recent links and sync status, launches or filters in seconds, switches cleanly to Tasks or Notes, and can swap visual themes without losing light/dark mode or accessibility.
-- **FIRST VIEWPORT:** Sticky compact header (brand/profile, stamped sync status, quick theme switcher, omnibar), scrollable hairline-ruled Recents and Categorized Bookmarks, and a 3-tab mobile bottom bar (`Links`, `Tasks` with live count, `Notes`) expanding to collapsible side panes on desktop.
-- **FORM:** Monograph Index (candidate #3 of 7, raised by 5 declined challengers) + Tabbed Manual (`rw-manual-acetate-tab-board`, competitive challenger), `seed:721175968a4f9749`.
+- **THESIS:** A quiet-header bento speed-dial launchpad inspired by Raindrop.io and Things 3, refusing cluttered multi-row headers and noisy dashboard chrome so bookmarks start immediately at the top of the viewport.
+- **OWN-WORLD:** Inherited `ui-themes` v1.0.0 4-skin token contract (`earthy-forest`, `monograph`, `flowery`, `magic`) with semantic surface tiers, zero raw hex, crisp hairline borders, and tactile speed-dial cards.
+- **STORY:** The user opens Hub, scans their speed-dial bookmarks immediately with zero header bloat, launches or filters from the integrated omnibar in seconds, and switches smoothly to Tasks or Notes.
+- **FIRST VIEWPORT:** Compact 56px top bar housing brand, omnibar, and status/theme/profile controls; immediate Recents and Categorized Bookmark speed-dial grid with favicon badges, title, domain, and subtle mirror/hotkey pills; 3-tab mobile bottom bar / pinnable desktop panes.
+- **FORM:** Quiet-Header Bento Speed-Dial (candidate #4 of 7, dealt lead), `seed:e36ea3cd4f42e958`.
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

@@ -33,6 +33,8 @@ export interface MenuItemSpec {
 export interface MenuOptions {
   label: string;
   items: readonly MenuItemSpec[];
+  /** Optional non-menuitem header block (e.g. inline segmented control) rendered above items. */
+  header?: HTMLElement;
   className?: string;
   itemClassName?: string;
   separatorClassName?: string;
@@ -216,6 +218,12 @@ export class Menu {
 
   private render(): void {
     const baseItemClass = this.options.itemClassName ?? 'menu__item';
+    if (this.options.header) {
+      this.element.appendChild(this.options.header);
+      this.element.appendChild(
+        el('div', { className: this.options.separatorClassName ?? 'menu__separator' }),
+      );
+    }
     for (const spec of this.options.items) {
       if (spec.separatorBefore) {
         this.element.appendChild(

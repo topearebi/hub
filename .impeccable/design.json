@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T22:17:00Z",
+  "title": "Design System: Hub",
+  "extensions": {
+    "colorMeta": {
+      "forest-accent": {
+        "role": "primary",
+        "displayName": "Forest Accent",
+        "canonical": "oklch(42.0% 0.095 148)",
+        "tonalRamp": [
+          "oklch(16% 0.045 148)",
+          "oklch(26% 0.072 148)",
+          "oklch(36% 0.092 148)",
+          "oklch(42% 0.095 148)",
+          "oklch(55% 0.088 148)",
+          "oklch(72% 0.065 148)",
+          "oklch(86% 0.038 148)",
+          "oklch(95% 0.016 148)"
+        ]
+      },
+      "spruce-success": {
+        "role": "secondary",
+        "displayName": "Spruce Success",
+        "canonical": "oklch(45.0% 0.095 165)",
+        "tonalRamp": [
+          "oklch(16% 0.042 165)",
+          "oklch(28% 0.070 165)",
+          "oklch(38% 0.088 165)",
+          "oklch(45% 0.095 165)",
+          "oklch(58% 0.085 165)",
+          "oklch(74% 0.060 165)",
+          "oklch(87% 0.032 165)",
+          "oklch(95% 0.014 165)"
+        ]
+      },
+      "ochre-warning": {
+        "role": "secondary",
+        "displayName": "Ochre Warning",
+        "canonical": "oklch(79.0% 0.135 82)",
+        "tonalRamp": [
+          "oklch(20% 0.038 82)",
+          "oklch(34% 0.070 82)",
+          "oklch(50% 0.105 82)",
+          "oklch(65% 0.125 82)",
+          "oklch(79% 0.135 82)",
+          "oklch(86% 0.105 82)",
+          "oklch(92% 0.065 82)",
+          "oklch(96% 0.028 82)"
+        ]
+      },
+      "crimson-danger": {
+        "role": "secondary",
+        "displayName": "Crimson Danger",
+        "canonical": "oklch(46.0% 0.145 28)",
+        "tonalRamp": [
+          "oklch(18% 0.060 28)",
+          "oklch(30% 0.105 28)",
+          "oklch(40% 0.138 28)",
+          "oklch(46% 0.145 28)",
+          "oklch(58% 0.130 28)",
+          "oklch(73% 0.090 28)",
+          "oklch(87% 0.045 28)",
+          "oklch(95% 0.018 28)"
+        ]
+      },
+      "warm-canvas": {
+        "role": "neutral",
+        "displayName": "Warm Canvas",
+        "canonical": "oklch(96.0% 0.012 102)",
+        "tonalRamp": [
+          "oklch(18% 0.012 102)",
+          "oklch(32% 0.014 102)",
+          "oklch(48% 0.014 102)",
+          "oklch(64% 0.014 102)",
+          "oklch(80% 0.014 102)",
+          "oklch(92% 0.014 102)",
+          "oklch(96% 0.012 102)",
+          "oklch(99% 0.005 102)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display / XL",
+        "purpose": "Primary headings and brand display."
+      },
+      "title": {
+        "displayName": "Section / Modal Title",
+        "purpose": "Category headers, drawer headers, and modal titles."
+      },
+      "body": {
+        "displayName": "Body & Inputs",
+        "purpose": "Bookmarks, task text, notes, and form inputs."
+      },
+      "reading": { "displayName": "Reading", "purpose": "Long-form note reading surface." },
+      "meta": {
+        "displayName": "Meta & Stamps",
+        "purpose": "Status chip, item counts, timestamps, and due dates."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 1px 2px color-mix(in oklab, var(--text-primary) 8%, transparent)",
+        "purpose": "Resting cards and bookmark tiles."
+      },
+      {
+        "name": "shadow-elevated",
+        "value": "0 8px 24px oklch(28% 0.025 140 / 0.10)",
+        "purpose": "Modals, popovers, and drawers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hub-transition",
+        "value": "calc(var(--motion-duration) * 0.6) cubic-bezier(0.22, 0.85, 0.32, 1)",
+        "purpose": "Standard interactive transition under Hub's 0.6 cognitive motion budget."
+      }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "768px" },
+      { "name": "desktop", "value": "1024px" },
+      { "name": "wide", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary CTA in modals, forms, and toolbars.",
+      "html": "<button class=\"ds-btn-primary\">Save Changes</button>",
+      "css": ".ds-btn-primary { background: var(--accent, oklch(42.0% 0.095 148)); color: var(--accent-ink, oklch(98.0% 0.008 102)); border: none; border-radius: var(--radius-sm, 0.5rem); padding: 8px 16px; font-weight: 600; font-size: 0.9375rem; cursor: pointer; transition: background 132ms cubic-bezier(0.22, 0.85, 0.32, 1); } .ds-btn-primary:hover { background: var(--accent-hover, oklch(36.0% 0.092 148)); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus-ring, oklch(43.0% 0.098 148)); outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action button gated by confirmDialog or Undo toast.",
+      "html": "<button class=\"ds-btn-danger\">Delete Bookmark</button>",
+      "css": ".ds-btn-danger { background: var(--status-err, oklch(46.0% 0.145 28)); color: var(--status-err-ink, oklch(98.5% 0.006 28)); border: none; border-radius: var(--radius-sm, 0.5rem); padding: 8px 16px; font-weight: 600; font-size: 0.9375rem; cursor: pointer; } .ds-btn-danger:hover { filter: brightness(0.92); } .ds-btn-danger:focus-visible { outline: 2px solid var(--focus-ring, oklch(43.0% 0.098 148)); outline-offset: 2px; } .ds-btn-danger:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "System Header",
+      "kind": "nav",
+      "refersTo": "system-header",
+      "description": "Edge-to-edge 56px top bar with brand, sync status chip, and theme/drawer controls.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-header-brand\">Hub</span><button class=\"ds-status-chip\" type=\"button\"><span role=\"status\" aria-live=\"polite\">SYNCED</span></button></header>",
+      "css": ".ds-header { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: var(--bg-sunken, oklch(92.0% 0.014 102)); color: var(--text-primary, oklch(24.0% 0.024 145)); border-bottom: 1px solid var(--border-subtle, oklch(85.0% 0.018 105)); } .ds-header-brand { font-weight: 700; font-size: 1.0625rem; } .ds-status-chip { background: var(--bg-surface, oklch(98.5% 0.008 102)); color: var(--text-secondary, oklch(39.0% 0.026 140)); border: 1px solid var(--border-subtle, oklch(85.0% 0.018 105)); border-radius: 9999px; padding: 4px 10px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; } .ds-status-chip:hover { border-color: var(--border-strong, oklch(57.0% 0.028 125)); } .ds-status-chip:focus-visible { outline: 2px solid var(--focus-ring, oklch(43.0% 0.098 148)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Bookmark Tile",
+      "kind": "card",
+      "refersTo": "card-tile",
+      "description": "Quick-launch bookmark card with subtle hairline border and hover tint.",
+      "html": "<a class=\"ds-tile\" href=\"#\"><span class=\"ds-tile-title\">MDN Web Docs</span><span class=\"ds-tile-meta\">developer.mozilla.org</span></a>",
+      "css": ".ds-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--bg-surface, oklch(98.5% 0.008 102)); color: var(--text-primary, oklch(24.0% 0.024 145)); border: 1px solid var(--border-subtle, oklch(85.0% 0.018 105)); border-radius: var(--radius-sm, 0.5rem); text-decoration: none; box-shadow: 0 1px 2px color-mix(in oklab, var(--text-primary, oklch(24.0% 0.024 145)) 8%, transparent); } .ds-tile:hover { border-color: var(--border-strong, oklch(57.0% 0.028 125)); } .ds-tile:focus-visible { outline: 2px solid var(--focus-ring, oklch(43.0% 0.098 148)); outline-offset: 2px; } .ds-tile-title { font-weight: 600; font-size: 0.9375rem; } .ds-tile-meta { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--text-muted, oklch(47.0% 0.022 130)); }"
+    },
+    {
+      "name": "Omnibar Input",
+      "kind": "input",
+      "refersTo": "card-tile",
+      "description": "Primary search and quick-filter input (1rem font size prevents iOS zoom).",
+      "html": "<input class=\"ds-omnibar\" type=\"search\" placeholder=\"Search links, tasks, or web...\" />",
+      "css": ".ds-omnibar { width: 100%; max-width: 640px; height: 44px; padding: 0 16px; font-size: 1rem; background: var(--bg-surface, oklch(98.5% 0.008 102)); color: var(--text-primary, oklch(24.0% 0.024 145)); border: 1px solid var(--border-strong, oklch(57.0% 0.028 125)); border-radius: var(--radius-sm, 0.5rem); } .ds-omnibar:focus-visible { outline: 2px solid var(--focus-ring, oklch(43.0% 0.098 148)); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Personal Monograph",
+    "overview": "Hub is an Operate-mode, mobile-first (390×844 portrait primary) local-first launchpad unifying bookmarks, daily tasks, and a plain-text scratchpad. Its visual architecture separates app layout & component anatomy (owned by this document, src/styles/tokens.css, src/styles/layout.css, and src/styles/components.css) from the portable skin layer (owned by ../ui-themes v1.0.0, vendored into vendor/ui-themes/, and wired by src/utils/theme.ts).\n\nEvery surface rejects generic rounded-card SaaS dashboards and dark neon hacker-terminal clichés in favor of crisp hierarchy, deterministic state communication, and zero-telemetry craft.",
+    "keyCharacteristics": [
+      "Portable ui-themes contract: data-theme=\"<id>\" selects one of four validated skins (earthy-forest default light, monograph, flowery, magic default dark; legacy IDs monograph-index, tabbed-manual, and reading-lamp alias cleanly), while data-mode=\"light|dark\" reflects the active theme's color scheme.",
+      "Single source of truth for skins: Never hand-edit vendor/ui-themes/. Edit ../ui-themes, validate contrast/gamut, and sync via node ../ui-themes/scripts/sync.js ..",
+      "Zero hardcoded hex values: All component and layout CSS consumes semantic aliases mapped in src/styles/tokens.css onto the 32 mandatory Tier 1 ui-themes tokens, verified by npm run check:contrast."
+    ],
+    "rules": [
+      {
+        "name": "The Zero-Hex Rule",
+        "body": "No raw hex or RGB literals in src/styles/components.css or src/styles/layout.css; every color routes through a semantic token or color-mix(in oklab, ...).",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Ink Rule",
+        "body": "Never pair --accent or --status-* fills with hardcoded white or black; always pair with --accent-ink or --status-*-ink.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do route every new UI string through src/utils/i18n.ts (i18n-coverage.test.ts enforces zero hardcoded strings).",
+      "Do edit themes in ../ui-themes and sync into vendor/ui-themes/ via node ../ui-themes/scripts/sync.js . rather than editing vendored files.",
+      "Do keep every destructive action (button--danger) gated by confirmDialog({ danger: true, nested: true }) or an Undo toast."
+    ],
+    "donts": [
+      "Don't add raw hex colors or legacy hue-named tokens (--accent-terracotta, --accent-sage, --accent-amber) to src/styles/components.css or src/styles/layout.css.",
+      "Don't put padding-inline on .launchpad (it indents .system-header); apply stage padding to .launchpad__center.",
+      "Don't put role=\"status\" directly on an interactive <button>."
+    ]
+  }
+}

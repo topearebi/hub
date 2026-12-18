@@ -17,6 +17,20 @@
  * (`tokens.css`, source of truth `DESIGN.md` §2–§3).
  */
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: clip;
+}
+
 /* ================================================================== */
 /* Tier A — compact phone portrait (< 768px)                          */
 /* ================================================================== */
@@ -25,12 +39,14 @@
   display: block;
   min-height: 100vh;
   min-height: 100dvh;
+  overflow-x: clip;
   background-color: var(--bg-app);
 }
 
 .launchpad {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
   padding: 0;
@@ -38,17 +54,22 @@
   padding-bottom: var(--tab-bar-h);
 }
 
-/* ---- System header (edge-to-edge) ---- */
+/* ---- System header (edge-to-edge, quiet sticky bar) ---- */
 .system-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  padding-top: calc(var(--space-sm) + env(safe-area-inset-top, 0px));
-  border-bottom: 1px solid var(--border-light);
-  background-color: var(--bg-app);
+  min-height: var(--header-h);
+  padding: var(--space-xs) var(--space-md);
+  padding-top: calc(var(--space-xs) + env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid var(--border-header);
+  background-color: var(--surface-header);
+  color: var(--on-header);
 }
 
 .system-header__left,
@@ -61,21 +82,22 @@
 
 .launchpad__center {
   flex: 1;
+  min-width: 0;
   width: 100%;
   max-width: var(--omnibar-max-width);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-md) var(--space-3) var(--space-3);
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-3) var(--space-md);
 }
 
-/* ---- Centered brand ---- */
+/* ---- Compact quiet brand strip ---- */
 .brand-area {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 56px;
+  min-height: 28px;
   text-align: center;
 }
 
@@ -88,16 +110,16 @@
 }
 
 .brand-area__logo {
-  max-height: 72px;
-  max-width: 240px;
+  max-height: 44px;
+  max-width: 200px;
   object-fit: contain;
 }
 
-/* Sticky omnibar with a solid backing so content never bleeds through. */
+/* Sticky omnibar right beneath the quiet header. */
 .launchpad__omnibar {
   position: sticky;
-  top: var(--space-sm);
-  z-index: var(--z-sticky);
+  top: calc(var(--header-h) + var(--space-xs));
+  z-index: calc(var(--z-sticky) - 1);
   width: 100%;
   max-width: var(--omnibar-max-width);
   margin-inline: auto;
@@ -214,7 +236,7 @@
 @media (min-width: 768px) and (min-height: 501px) {
   .app-shell {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .launchpad {
@@ -303,11 +325,11 @@
 
   /* Pin up to one drawer (two-column). */
   .app-shell--tasks-pinned {
-    grid-template-columns: var(--drawer-width) 1fr;
+    grid-template-columns: var(--drawer-width) minmax(0, 1fr);
   }
 
   .app-shell--notes-pinned {
-    grid-template-columns: 1fr var(--drawer-width);
+    grid-template-columns: minmax(0, 1fr) var(--drawer-width);
   }
 }
 
@@ -322,7 +344,7 @@
 
   /* Pin both drawers (three-column). */
   .app-shell--both-pinned {
-    grid-template-columns: var(--drawer-width) 1fr var(--drawer-width);
+    grid-template-columns: var(--drawer-width) minmax(0, 1fr) var(--drawer-width);
   }
 }
 
