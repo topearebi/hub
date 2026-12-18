@@ -24,6 +24,10 @@ export interface HeaderCallbacks {
   onOpenSync: () => void;
   /** Return to the launchpad (Home affordance). */
   onHome: () => void;
+  /** Cycle to the next visual theme pack. */
+  onCycleVisualTheme?: () => void;
+  /** Toggle between light and dark color modes. */
+  onToggleColorMode?: () => void;
 }
 
 export class Header {
@@ -32,6 +36,8 @@ export class Header {
 
   private readonly tasksToggle: HTMLButtonElement;
   private readonly notesToggle: HTMLButtonElement;
+  private readonly themeButton: HTMLButtonElement | null;
+  private readonly modeButton: HTMLButtonElement | null;
   private readonly homeButton: HTMLButtonElement;
   private readonly avatar: HTMLElement;
   private readonly profileName: HTMLElement;
@@ -80,13 +86,47 @@ export class Header {
       this.callbacks.onOpenProfile(this.profileButton),
     );
 
+    this.themeButton = this.callbacks.onCycleVisualTheme
+      ? el('button', {
+          className: 'theme-switch-button',
+          attrs: {
+            type: 'button',
+            'aria-label': t('header.switchVisualTheme'),
+            title: t('header.switchVisualTheme'),
+          },
+          text: t('header.theme'),
+        })
+      : null;
+    if (this.themeButton) {
+      this.themeButton.addEventListener('click', () => this.callbacks.onCycleVisualTheme?.());
+    }
+
+    this.modeButton = this.callbacks.onToggleColorMode
+      ? el('button', {
+          className: 'theme-switch-button',
+          attrs: {
+            type: 'button',
+            'aria-label': t('header.switchColorMode'),
+            title: t('header.switchColorMode'),
+          },
+          text: t('header.modeLight'),
+        })
+      : null;
+    if (this.modeButton) {
+      this.modeButton.addEventListener('click', () => this.callbacks.onToggleColorMode?.());
+    }
+
     const left = el('div', {
       className: 'system-header__left',
       children: [this.homeButton, this.statusChip.element],
     });
+    const rightChildren: HTMLElement[] = [];
+    if (this.themeButton) rightChildren.push(this.themeButton);
+    if (this.modeButton) rightChildren.push(this.modeButton);
+    rightChildren.push(this.tasksToggle, this.notesToggle, this.profileButton);
     const right = el('div', {
       className: 'system-header__right',
-      children: [this.tasksToggle, this.notesToggle, this.profileButton],
+      children: rightChildren,
     });
 
     this.element = el('header', { className: 'system-header', children: [left, right] });
@@ -108,6 +148,26 @@ export class Header {
   /** Set the chip directly (e.g. the offline state, which sync does not emit). */
   setStatusState(state: StatusChipState, options?: { syncedAt?: number; pending?: number }): void {
     this.statusChip.setState(state, options);
+  }
+
+  /** Update the visual theme switcher button label. */
+  setVisualThemeLabel(label: string): void {
+    if (!this.themeButton) return;
+    this.themeButton.textContent = label;
+    const status = t('header.visualThemeStatus', { name: label });
+    this.themeButton.setAttribute('aria-label', status);
+    this.themeButton.title = status;
+  }
+
+  /** Update the color mode toggle button label. */
+  setColorModeLabel(mode: 'light' | 'dark'): void {
+    if (!this.modeButton) return;
+    const label = mode === 'dark' ? t('header.modeDark') : t('header.modeLight');
+    this.modeButton.textContent = label;
+    this.modeButton.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+    const status = t('header.colorModeStatus', { mode: label });
+    this.modeButton.setAttribute('aria-label', status);
+    this.modeButton.title = status;
   }
 
   /** Reflect a drawer's open state on its toggle (G-31). */

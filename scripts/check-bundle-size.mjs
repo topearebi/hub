@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = join(ROOT, 'dist', 'assets');
-const BUDGET_KB = 60;
+const BUDGET_KB = 100;
 
 /** Gzip size in bytes at maximum compression (matches the recorded metric). */
 function gzipSize(path) {

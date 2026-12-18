@@ -64,6 +64,12 @@ import {
   resolveInitialLock,
   verifyAppLock,
 } from './core/lock';
+import {
+  applyVisualTheme,
+  getVisualThemeMeta,
+  nextVisualTheme,
+  watchSystemColorMode,
+} from './utils/theme';
 import type {
   HubStoragePayload,
   BookmarkItem,
@@ -442,6 +448,19 @@ async function bootstrap(): Promise<void> {
     onToggleNotes: () => setOpen('notes', !openState.notes),
     onOpenProfile: (anchor) => profilePopover.toggle(anchor),
     onOpenSync: () => openSettings(),
+    onCycleVisualTheme: () => {
+      const next = nextVisualTheme(store.appConfig.visual_theme);
+      void store.updateConfig({ visual_theme: next }).then(() => {
+        applyTheme(store.activeProfile?.theme ?? store.appConfig.theme);
+      });
+    },
+    onToggleColorMode: () => {
+      const currentMode = document.documentElement.getAttribute('data-mode');
+      const nextMode: 'light' | 'dark' = currentMode === 'dark' ? 'light' : 'dark';
+      void store.updateConfig({ theme: nextMode }).then(() => {
+        applyTheme(nextMode);
+      });
+    },
     onHome: () => {
       setView('bookmarks');
       const isBase =
@@ -1124,20 +1143,15 @@ async function bootstrap(): Promise<void> {
 
   /* ---- Profile / theme helpers ---- */
   function applyTheme(theme: 'auto' | 'light' | 'dark'): void {
-    document.documentElement.setAttribute('data-theme', theme);
-    // Keep the browser-chrome `theme-color` in sync with the effective theme
-    // (DESIGN.md §3.1, §10), so the installed title bar matches the in-app UI.
-    const effective =
-      theme === 'auto'
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light'
-        : theme;
-    const color = effective === 'dark' ? '#181716' : '#faf7f2';
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      meta.setAttribute('content', color);
-    }
+    const applied = applyVisualTheme(store.appConfig.visual_theme, theme);
+    header.setVisualThemeLabel(getVisualThemeMeta(applied.theme).label);
+    header.setColorModeLabel(applied.mode);
   }
+
+  watchSystemColorMode(() => {
+    const pref = store.activeProfile?.theme ?? store.appConfig.theme;
+    if (pref === 'auto') applyTheme('auto');
+  });
 
   /** Apply the active profile's branding, theme, and engine to the UI. */
   function applyProfile(): void {

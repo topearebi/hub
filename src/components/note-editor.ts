@@ -156,6 +156,7 @@ export class NoteEditor {
     });
 
     const deleteButton = btn(t('common.delete'), {
+      className: 'button--danger',
       onClick: () => {
         if (this.note) {
           void this.callbacks.onDelete(this.note.id);
@@ -165,7 +166,7 @@ export class NoteEditor {
     });
 
     const actions = el('div', {
-      className: 'settings-actions',
+      className: 'modal__actions',
       children: [deleteButton, saveButton],
     });
 
@@ -181,24 +182,38 @@ export class NoteEditor {
     return this.dialog.overlay;
   }
 
-  private renderColors(): void {
+  private renderColors(focusSelected = false): void {
     this.colorRow.replaceChildren();
-    for (const color of NOTE_COLORS) {
+    NOTE_COLORS.forEach((color, idx) => {
+      const isSelected = color === this.selectedColor;
       const swatch = el('button', {
-        className: `note-swatch note-swatch--${color}${color === this.selectedColor ? ' is-active' : ''}`,
+        className: `note-swatch note-swatch--${color}${isSelected ? ' is-active' : ''}`,
         attrs: {
           type: 'button',
           role: 'radio',
-          'aria-checked': color === this.selectedColor ? 'true' : 'false',
+          tabindex: isSelected ? '0' : '-1',
+          'aria-checked': isSelected ? 'true' : 'false',
           'aria-label': t(`noteColor.${color}`),
         },
       });
       swatch.addEventListener('click', () => {
         this.selectedColor = color;
-        this.renderColors();
+        this.renderColors(true);
+      });
+      swatch.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          this.selectedColor = NOTE_COLORS[(idx + 1) % NOTE_COLORS.length]!;
+          this.renderColors(true);
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          this.selectedColor = NOTE_COLORS[(idx - 1 + NOTE_COLORS.length) % NOTE_COLORS.length]!;
+          this.renderColors(true);
+        }
       });
       this.colorRow.appendChild(swatch);
-    }
+      if (focusSelected && isSelected) swatch.focus();
+    });
   }
 
   private async save(): Promise<void> {

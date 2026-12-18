@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Hub — token contrast verifier (roadmap Phase 2, DESIGN.md §2.3).
+ * Hub — multi-theme token contrast verifier.
  *
- * Parses `src/styles/tokens.css`, resolves the light, dark and
- * `prefers-contrast: more` themes, and checks every colour pair listed in
- * DESIGN.md §2.3:
- *   - text pairs must reach >= 4.5:1 (WCAG 1.4.3)
- *   - control boundaries and focus indicators must reach >= 3:1 (WCAG 1.4.11/2.4.13)
+ * Parses `src/styles/tokens.css`, resolves every `theme × mode × prefers-contrast`
+ * combination (`monograph-index`, `tabbed-manual` × `light`, `dark` × default,
+ * `prefers-contrast: more`), and verifies:
+ *   - text pairs >= 4.5:1 (WCAG 1.4.3)
+ *   - control boundaries and focus indicators >= 3:1 (WCAG 1.4.11 / 2.4.13)
+ *   - shell header, section-context headers, and all 5 NoteItem.color_tag pairs >= 4.5:1
  *
- * Exits non-zero if any pair fails, so CI can gate on it. No dependencies.
+ * Exits non-zero if any pair fails. No dependencies.
  */
 
 import { readFileSync } from 'node:fs';
@@ -16,21 +17,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TOKENS_PATH = join(ROOT, 'src', 'styles', 'tokens.css');
+const TOKENS_PATH = join(ROOT, 'src', 'vendor', 'themes', 'themes.css');
 
 const TEXT_MIN = 4.5;
 const CONTROL_MIN = 3;
 
-/* ------------------------------------------------------------------ */
-/* Minimal CSS parsing                                                 */
-/* ------------------------------------------------------------------ */
-
-/** Remove comments so they cannot corrupt declaration parsing. */
 function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-/** Return every rule block as `{ selector, body }`, recursing into at-rules. */
 function ruleBlocks(css) {
   const blocks = [];
   let i = 0;
@@ -51,7 +46,6 @@ function ruleBlocks(css) {
   return blocks;
 }
 
-/** Body of the first `@media` block whose query contains `needle`. */
 function mediaBody(css, needle) {
   for (const block of ruleBlocks(css)) {
     if (block.selector.startsWith('@media') && block.selector.includes(needle)) {
@@ -61,7 +55,6 @@ function mediaBody(css, needle) {
   return null;
 }
 
-/** Body of the first rule (searching into media blocks) whose selector matches. */
 function findRule(css, predicate) {
   for (const block of ruleBlocks(css)) {
     if (block.selector.startsWith('@media')) {
@@ -74,7 +67,6 @@ function findRule(css, predicate) {
   return null;
 }
 
-/** Parse a declaration body into a `--token -> value` map. */
 function parseDecls(body) {
   const map = {};
   for (const decl of (body ?? '').split(';')) {
@@ -83,10 +75,6 @@ function parseDecls(body) {
   }
   return map;
 }
-
-/* ------------------------------------------------------------------ */
-/* Colour maths (WCAG 2.x)                                             */
-/* ------------------------------------------------------------------ */
 
 function parseColour(value) {
   const v = value.trim().toLowerCase();
@@ -113,7 +101,6 @@ function contrast(fg, bg) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-/** Resolve `var()` references against a theme map (recursively). */
 function resolve(map, value) {
   let out = value;
   for (let guard = 0; guard < 20 && out.includes('var('); guard += 1) {
@@ -127,38 +114,57 @@ function resolve(map, value) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Theme assembly                                                      */
+/* Multi-theme assembly                                                */
 /* ------------------------------------------------------------------ */
 
 const css = stripComments(readFileSync(TOKENS_PATH, 'utf8'));
 
-const light = parseDecls(findRule(css, (s) => s === ':root'));
-
-const darkFromMedia = parseDecls(findRule(css, (s) => s.includes(":root:not([data-theme='light'])")));
-const darkFromAttr = parseDecls(findRule(css, (s) => s === "[data-theme='dark']"));
-
-// DESIGN.md §2.1: the two dark declaration sets must be identical.
-const darkKeys = new Set([...Object.keys(darkFromMedia), ...Object.keys(darkFromAttr)]);
-const drift = [...darkKeys].filter((k) => darkFromMedia[k] !== darkFromAttr[k]);
-if (drift.length > 0) {
-  console.error(`✗ Dark blocks differ for: ${drift.join(', ')}`);
-  process.exit(1);
-}
-const dark = darkFromAttr;
+const baseRoot = parseDecls(findRule(css, (s) => s === ':root'));
+const monographLight = {
+  ...baseRoot,
+  ...parseDecls(findRule(css, (s) => s === ":root,\n[data-theme='monograph-index']" || s.includes("[data-theme='monograph-index']") && !s.includes('dark'))),
+};
+const monographDark = {
+  ...monographLight,
+  ...parseDecls(findRule(css, (s) => s.includes("[data-theme='monograph-index'][data-mode='dark']"))),
+};
+const manualLight = {
+  ...baseRoot,
+  ...parseDecls(findRule(css, (s) => s === "[data-theme='tabbed-manual']")),
+};
+const manualDark = {
+  ...manualLight,
+  ...parseDecls(findRule(css, (s) => s === "[data-theme='tabbed-manual'][data-mode='dark']")),
+};
+const lampLight = {
+  ...baseRoot,
+  ...parseDecls(findRule(css, (s) => s === "[data-theme='reading-lamp']")),
+};
+const lampDark = {
+  ...lampLight,
+  ...parseDecls(findRule(css, (s) => s === "[data-theme='reading-lamp'][data-mode='dark']")),
+};
 
 const pcBody = mediaBody(css, 'prefers-contrast: more') ?? '';
-const pcLight = parseDecls(findRule(pcBody, (s) => s === ':root'));
-const pcDark = parseDecls(findRule(pcBody, (s) => s.includes("[data-theme='dark']")));
+const pcOverrides = parseDecls(findRule(pcBody, (s) => s.includes(':root')));
 
 const themes = {
-  light,
-  dark,
-  'light-contrast': { ...light, ...pcLight },
-  'dark-contrast': { ...dark, ...pcDark },
+  'monograph-index / light': monographLight,
+  'monograph-index / dark': monographDark,
+  'monograph-index / light-contrast': { ...monographLight, ...pcOverrides },
+  'monograph-index / dark-contrast': { ...monographDark, ...pcOverrides },
+  'tabbed-manual / light': manualLight,
+  'tabbed-manual / dark': manualDark,
+  'tabbed-manual / light-contrast': { ...manualLight, ...pcOverrides },
+  'tabbed-manual / dark-contrast': { ...manualDark, ...pcOverrides },
+  'reading-lamp / light': lampLight,
+  'reading-lamp / dark': lampDark,
+  'reading-lamp / light-contrast': { ...lampLight, ...pcOverrides },
+  'reading-lamp / dark-contrast': { ...lampDark, ...pcOverrides },
 };
 
 /* ------------------------------------------------------------------ */
-/* Pair definitions (DESIGN.md §2.3)                                   */
+/* Pair definitions                                                    */
 /* ------------------------------------------------------------------ */
 
 const SURFACES = ['--bg-app', '--bg-card', '--bg-subtle'];
@@ -166,19 +172,33 @@ const TEXT_TOKENS = [
   '--text-main',
   '--text-sub',
   '--text-faint',
-  '--accent-terracotta-text',
-  '--accent-sage-text',
-  '--accent-amber-text',
+  '--accent-primary-text',
+  '--accent-success-text',
+  '--accent-warning-text',
+  '--accent-danger-text',
 ];
+const NOTE_TAGS = ['burgundy', 'amber', 'terracotta', 'sage', 'slate'];
 
-/** Build the list of `{ fg, bg, min }` checks (theme-independent token names). */
 function pairsFor() {
   const checks = [];
   for (const fg of TEXT_TOKENS) {
     for (const bg of SURFACES) checks.push({ fg, bg, min: TEXT_MIN });
   }
-  checks.push({ fg: '--on-accent', bg: '--accent-terracotta', min: TEXT_MIN });
-  checks.push({ fg: '--on-accent', bg: '--accent-sage', min: TEXT_MIN });
+  checks.push({ fg: '--on-accent', bg: '--accent-primary', min: TEXT_MIN });
+  checks.push({ fg: '--on-success', bg: '--accent-success', min: TEXT_MIN });
+  checks.push({ fg: '--on-danger', bg: '--accent-danger', min: TEXT_MIN });
+
+  checks.push({ fg: '--on-header', bg: '--surface-header', min: TEXT_MIN });
+  checks.push({ fg: '--on-header-muted', bg: '--surface-header', min: TEXT_MIN });
+
+  checks.push({ fg: '--on-section-links', bg: '--section-links', min: TEXT_MIN });
+  checks.push({ fg: '--on-section-tasks', bg: '--section-tasks', min: TEXT_MIN });
+  checks.push({ fg: '--on-section-notes', bg: '--section-notes', min: TEXT_MIN });
+
+  for (const tag of NOTE_TAGS) {
+    checks.push({ fg: `--note-${tag}-fg`, bg: `--note-${tag}-bg`, min: TEXT_MIN });
+  }
+
   for (const bg of SURFACES) {
     checks.push({ fg: '--border-control', bg, min: CONTROL_MIN });
     checks.push({ fg: '--focus-color', bg, min: CONTROL_MIN });
@@ -198,22 +218,19 @@ for (const [name, theme] of Object.entries(themes)) {
   for (const { fg, bg, min } of pairsFor()) {
     const fgColour = parseColour(resolve(theme, theme[fg] ?? ''));
     const bgColour = parseColour(resolve(theme, theme[bg] ?? ''));
+    checked += 1;
     if (!fgColour || !bgColour) {
-      console.error(`  ? ${fg} on ${bg}: could not resolve colour`);
       failures += 1;
+      console.error(`  ✗ ${fg} on ${bg}: unparseable colour`);
       continue;
     }
     const ratio = contrast(fgColour, bgColour);
-    checked += 1;
-    const ok = ratio + 1e-9 >= min;
-    if (!ok) failures += 1;
-    console.log(`  ${ok ? '✓' : '✗'} ${fg} on ${bg}: ${ratio.toFixed(2)}:1 (min ${min})`);
+    if (ratio < min) {
+      failures += 1;
+      console.error(`  ✗ ${fg} on ${bg}: ${ratio.toFixed(2)}:1 (min ${min}:1)`);
+    }
   }
 }
 
-console.log(`\n${checked - failures}/${checked} pairs pass.`);
-if (failures > 0) {
-  console.error(`✗ ${failures} contrast pair(s) below threshold.`);
-  process.exit(1);
-}
-console.log('✓ All contrast pairs meet their thresholds.');
+console.log(`\nChecked ${checked} pairs across ${Object.keys(themes).length} theme variants; ${failures} failures.`);
+if (failures > 0) process.exit(1);

@@ -9,7 +9,7 @@
  * is XSS-safe: all values go through `textContent`/`value`, never `innerHTML`.
  */
 
-import { el } from '../utils/dom';
+import { el, iconBtn, ICON_CLOSE } from '../utils/dom';
 import { Dialog } from '../utils/dialog';
 import { t } from '../utils/i18n';
 import type { ShareDraft } from '../core/pwa';
@@ -88,20 +88,30 @@ export class ShareTargetPrompt {
     });
 
     const actions = el('div', {
-      className: 'share__actions',
+      className: 'modal__actions share__actions',
       children: [dismissButton, noteButton],
     });
 
+    const closeButton = iconBtn(
+      ICON_CLOSE,
+      t('common.close'),
+      () => {
+        this.options.onDismiss();
+        this.close();
+      },
+      'icon-button modal__close',
+    );
     const title = el('h2', {
       className: 'modal__title',
       attrs: { id: this.titleId },
       text: t('share.heading'),
     });
+    const header = el('header', { className: 'modal__header', children: [title, closeButton] });
     const body = el('div', {
-      className: 'share__body',
+      className: 'modal__body share__body',
       children: [this.titleInput, this.contentInput, this.statusEl, actions],
     });
-    this.dialog.content.appendChild(title);
+    this.dialog.content.appendChild(header);
     this.dialog.content.appendChild(body);
 
     this.element = this.dialog.overlay;

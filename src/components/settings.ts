@@ -13,6 +13,8 @@
 
 import { btn, el, field, iconBtn, svg, ICON_CHEVRON, ICON_CLOSE } from '../utils/dom';
 import { confirmDialog, Dialog } from '../utils/dialog';
+import { VISUAL_THEMES, normalizeVisualTheme } from '../utils/theme';
+import { showToast } from './toast';
 import { t } from '../utils/i18n';
 import { formatBytes } from '../core/pwa';
 import type { AppConfig } from '../types/schemas';
@@ -78,6 +80,7 @@ export class SettingsModal {
   private readonly lockEnabled: HTMLInputElement;
   private readonly lockButton: HTMLButtonElement;
   private readonly themeSelect: HTMLSelectElement;
+  private readonly visualThemeSelect: HTMLSelectElement;
   private readonly tokenStatus: HTMLElement;
   private readonly storageStatus: HTMLElement;
   private readonly quotaStatus: HTMLElement;
@@ -134,10 +137,12 @@ export class SettingsModal {
     this.fileInput.hidden = true;
 
     this.notificationsEnabled = el('input', { attrs: { type: 'checkbox' } });
+    this.notificationsEnabled.addEventListener('change', () => void this.handleSaveNotifications());
     this.vapidInput = el('input', {
       attrs: { type: 'text', placeholder: t('settings.placeholderVapid'), autocomplete: 'off' },
     });
     this.gamepadEnabled = el('input', { attrs: { type: 'checkbox' } });
+    this.gamepadEnabled.addEventListener('change', () => void this.handleSaveAdvanced());
     this.lockEnabled = el('input', { attrs: { type: 'checkbox' } });
     this.lockEnabled.disabled = true;
     this.lockButton = btn(t('settings.registerLock'), {
@@ -150,6 +155,15 @@ export class SettingsModal {
         el('option', { text: t(`theme.${value}`), attrs: { value } }),
       ),
     });
+    this.themeSelect.addEventListener('change', () => void this.handleSaveGeneral());
+
+    this.visualThemeSelect = el('select', {
+      className: 'settings-select',
+      children: VISUAL_THEMES.map((item) =>
+        el('option', { text: item.label, attrs: { value: item.id } }),
+      ),
+    });
+    this.visualThemeSelect.addEventListener('change', () => void this.handleSaveGeneral());
 
     this.tokenStatus = el('div', { className: 'settings-token-status' });
     this.storageStatus = el('p', { className: 'settings-status' });
@@ -233,8 +247,8 @@ export class SettingsModal {
 
   private buildGeneral(): HTMLElement {
     return this.section(t('settings.general'), [
+      field(t('settings.visualTheme'), this.visualThemeSelect),
       field(t('settings.theme'), this.themeSelect),
-      this.actions(this.saveButton(t('settings.saveGeneral'), () => void this.handleSaveGeneral())),
     ]);
   }
 
@@ -275,9 +289,6 @@ export class SettingsModal {
   private buildNotifications(): HTMLElement {
     return this.section(t('settings.notifications'), [
       field(t('settings.localNotifications'), this.notificationsEnabled),
-      this.actions(
-        this.saveButton(t('settings.saveNotifications'), () => void this.handleSaveNotifications()),
-      ),
     ]);
   }
 
@@ -370,9 +381,11 @@ export class SettingsModal {
     this.gamepadEnabled.checked = config.gamepad_enabled;
     this.lockEnabled.checked = config.app_lock_enabled;
     this.lockButton.textContent = config.app_lock_enabled
-      ? t('settings.reregisterLock')
+      ? t('settings.disableLock')
       : t('settings.registerLock');
+    this.lockButton.classList.toggle('button--danger', config.app_lock_enabled);
     this.themeSelect.value = config.theme;
+    this.visualThemeSelect.value = normalizeVisualTheme(config.visual_theme);
     this.statusEl.textContent = '';
     this.statusEl.removeAttribute('data-tone');
 
@@ -456,14 +469,19 @@ export class SettingsModal {
       await this.store.updateConfig(patch);
       await this.callbacks.onSaved();
       this.setStatus(okMsg, 'ok');
+      showToast(okMsg, { variant: 'success' });
     } catch {
       this.setStatus(t('settings.saveFailed'), 'error');
+      showToast(t('settings.saveFailed'), { variant: 'error' });
     }
   }
 
   private async handleSaveGeneral(): Promise<void> {
     await this.savePatch(
-      { theme: this.themeSelect.value as AppConfig['theme'] },
+      {
+        theme: this.themeSelect.value as AppConfig['theme'],
+        visual_theme: normalizeVisualTheme(this.visualThemeSelect.value),
+      },
       t('settings.generalSaved'),
     );
   }
@@ -506,13 +524,23 @@ export class SettingsModal {
   }
 
   private async handleRemoveToken(): Promise<void> {
+    const ok = await confirmDialog({
+      title: t('settings.removeTokenTitle'),
+      message: t('settings.removeTokenBody'),
+      confirmLabel: t('common.remove'),
+      danger: true,
+      nested: true,
+    });
+    if (!ok) return;
     try {
       if (this.callbacks.onRemoveToken) await this.callbacks.onRemoveToken();
       else await this.store.updateConfig({ github_pat: '' });
       this.render();
       this.setStatus(t('settings.tokenRemoved'), 'ok');
+      showToast(t('settings.tokenRemoved'), { variant: 'success' });
     } catch {
       this.setStatus(t('settings.tokenRemoveFailed'), 'error');
+      showToast(t('settings.tokenRemoveFailed'), { variant: 'error' });
     }
   }
 
@@ -543,6 +571,14 @@ export class SettingsModal {
   private async handleLockToggle(): Promise<void> {
     try {
       if (this.store.appConfig.app_lock_enabled) {
+        const ok = await confirmDialog({
+          title: t('settings.disableLockTitle'),
+          message: t('settings.disableLockBody'),
+          confirmLabel: t('settings.disableLock'),
+          danger: true,
+          nested: true,
+        });
+        if (!ok) return;
         await this.callbacks.onDisableLock();
       } else {
         await this.callbacks.onRegisterLock();

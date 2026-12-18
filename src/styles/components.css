@@ -196,7 +196,7 @@ select,
 /* The "Add to bookmarks" action is visually distinct from navigation rows. */
 .omnibar__result--add .omnibar__result-icon,
 .omnibar__result--add .omnibar__result-title {
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
 }
 
 /* ---- Sections & bookmark cards (DESIGN.md §6.3) ---- */
@@ -403,7 +403,7 @@ select,
   align-items: center;
   justify-content: center;
   padding: 0;
-  background-color: var(--accent-terracotta);
+  background-color: var(--accent-primary);
   color: var(--on-accent);
   font-weight: 600;
   font-size: var(--font-size-lg);
@@ -601,15 +601,15 @@ select,
 }
 
 .toast--warning {
-  border-color: var(--accent-amber-text);
+  border-color: var(--accent-warning-text);
 }
 
 .toast--error {
-  border-color: var(--accent-terracotta-text);
+  border-color: var(--accent-primary-text);
 }
 
 .toast--success {
-  border-color: var(--accent-sage-text);
+  border-color: var(--accent-success-text);
 }
 
 /* ---- Context menu ---- */
@@ -658,7 +658,7 @@ select,
 }
 
 .context-menu__item--danger {
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
 }
 
 /* ---- Drawer chrome (DESIGN.md §6) ---- */
@@ -781,7 +781,7 @@ select,
   border: 1px dashed var(--border-control);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
@@ -857,7 +857,7 @@ select,
 }
 
 .task-chip.is-active {
-  background-color: var(--accent-terracotta);
+  background-color: var(--accent-primary);
   border-color: transparent;
   color: var(--on-accent);
 }
@@ -921,12 +921,12 @@ select,
 }
 
 .task__check:hover {
-  border-color: var(--accent-sage);
+  border-color: var(--accent-success);
 }
 
 .task__check[aria-checked='true'] {
-  background-color: var(--accent-sage);
-  border-color: var(--accent-sage);
+  background-color: var(--accent-success);
+  border-color: var(--accent-success);
   color: var(--on-accent);
 }
 
@@ -967,16 +967,16 @@ select,
 }
 
 .task.drop-before {
-  box-shadow: inset 0 2px 0 0 var(--accent-terracotta);
+  box-shadow: inset 0 2px 0 0 var(--accent-primary);
 }
 
 .task.drop-after {
-  box-shadow: inset 0 -2px 0 0 var(--accent-terracotta);
+  box-shadow: inset 0 -2px 0 0 var(--accent-primary);
 }
 
 .task.drop-child {
   background-color: var(--bg-subtle);
-  outline: 1px dashed var(--accent-terracotta);
+  outline: 1px dashed var(--accent-primary);
   outline-offset: -1px;
 }
 
@@ -1001,7 +1001,7 @@ select,
 }
 
 .task__due {
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
 }
 
 .task__recurrence {
@@ -1019,7 +1019,7 @@ select,
 }
 
 .text-link {
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
   text-decoration: underline;
 }
 
@@ -1237,14 +1237,14 @@ select,
 
 .button--primary,
 .button--danger {
-  background-color: var(--accent-terracotta);
-  border-color: var(--accent-terracotta);
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
   color: var(--on-accent);
 }
 
 .button--primary:hover,
 .button--danger:hover {
-  background-color: color-mix(in srgb, var(--accent-terracotta) 88%, var(--text-main));
+  background-color: color-mix(in srgb, var(--accent-primary) 88%, var(--text-main));
 }
 
 /* ---- Modal ---- */
@@ -1359,7 +1359,7 @@ select,
 }
 
 .lock__icon {
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
 }
 
 .lock__title {
@@ -1639,7 +1639,7 @@ select,
   width: 28px;
   height: 28px;
   border-radius: var(--radius-pill);
-  background-color: var(--accent-terracotta);
+  background-color: var(--accent-primary);
   background-size: cover;
   background-position: center;
   color: var(--on-accent);
@@ -1689,7 +1689,7 @@ select,
   width: 24px;
   height: 24px;
   border-radius: var(--radius-pill);
-  background-color: var(--accent-sage);
+  background-color: var(--accent-success);
   color: var(--on-accent);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -1827,7 +1827,7 @@ select,
   min-width: 1.25em;
   padding: 0 var(--space-2xs);
   border-radius: var(--radius-pill);
-  background-color: var(--accent-terracotta);
+  background-color: var(--accent-primary);
   color: var(--on-accent);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -1836,7 +1836,7 @@ select,
 
 .mobile-tabs__button[aria-current='page'] .mobile-tabs__icon,
 .mobile-tabs__button[aria-current='page'] .mobile-tabs__label {
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
 }
 
 /* ---- No fine pointer: reveal hover-only controls, hide hotkey hints ---- */
@@ -1952,7 +1952,7 @@ select,
 /* ---- Omnibar match highlight (G-30) ---- */
 .omnibar__match {
   background-color: transparent;
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
   font-weight: 600;
 }
 
@@ -2074,7 +2074,7 @@ select,
   padding: var(--space-2xs) var(--space-sm);
   border: none;
   background: transparent;
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -2117,17 +2117,17 @@ select,
 
 .status-chip[data-state='synced'] .status-chip__icon,
 .settings-status[data-tone='ok'] {
-  color: var(--accent-sage-text);
+  color: var(--accent-success-text);
 }
 
 .status-chip[data-state='syncing'] .status-chip__icon,
 .settings-status[data-tone='pending'] {
-  color: var(--accent-amber-text);
+  color: var(--accent-warning-text);
 }
 
 .status-chip[data-state='error'] .status-chip__icon,
 .settings-status[data-tone='error'] {
-  color: var(--accent-terracotta-text);
+  color: var(--accent-primary-text);
 }
 /* ---- Recently deleted (G-40, DESIGN.md §9.1) ---- */
 .recently-deleted__row {
@@ -2170,7 +2170,7 @@ select,
 }
 
 .settings-token-status > span {
-  color: var(--accent-sage-text);
+  color: var(--accent-success-text);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
@@ -2416,4 +2416,452 @@ select,
   background: var(--bg-subtle);
   color: var(--text-main);
   font-size: var(--font-size-sm);
+}
+
+/* ==================================================================== */
+/* Multi-Theme Shell & Core Daily Loop (Phase 1 Redesign)               */
+/* ==================================================================== */
+
+::selection {
+  background: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+input,
+textarea {
+  caret-color: var(--accent-primary);
+}
+
+:root {
+  accent-color: var(--accent-primary);
+}
+
+.section__badge,
+.tab-bar__badge,
+.status-chip {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- System Header (uses theme's --surface-header / --on-header) ---- */
+.system-header {
+  background: var(--surface-header);
+  color: var(--on-header);
+  border-bottom: 1px solid var(--border-header);
+  transition:
+    background var(--dur-state) var(--ease-state),
+    color var(--dur-state) var(--ease-state);
+}
+
+.system-header .icon-button,
+.system-header .profile-button {
+  color: var(--on-header);
+  background-color: transparent;
+  border-color: var(--border-header);
+}
+
+.system-header .icon-button:hover,
+.system-header .profile-button:hover {
+  background: color-mix(in srgb, var(--on-header) 12%, transparent);
+}
+
+.theme-switch-button {
+  min-height: var(--hit-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-header);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--on-header) 8%, transparent);
+  color: var(--on-header);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--dur-state) var(--ease-state),
+    border-color var(--dur-state) var(--ease-state);
+}
+
+.theme-switch-button:hover {
+  background: color-mix(in srgb, var(--on-header) 16%, transparent);
+  border-color: var(--on-header-muted);
+}
+
+/* ---- Stamped status chip ---- */
+.system-header .status-chip {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-header);
+  color: var(--on-header);
+  background: color-mix(in srgb, var(--on-header) 8%, transparent);
+}
+
+/* ==================================================================== */
+/* Theme 1: Monograph Index — Hairline Ledger & Category Ribbons        */
+/* ==================================================================== */
+[data-theme='monograph-index'] .tile,
+[data-theme='monograph-index'] .omnibar,
+[data-theme='monograph-index'] .drawer,
+[data-theme='monograph-index'] .note,
+[data-theme='monograph-index'] .task,
+[data-theme='monograph-index'] .modal,
+[data-theme='monograph-index'] .context-menu,
+[data-theme='monograph-index'] .profile-popover,
+[data-theme='monograph-index'] .toast,
+[data-theme='monograph-index'] .lock__card,
+[data-theme='monograph-index'] .onboarding {
+  box-shadow: none;
+  border-radius: var(--radius-sm);
+}
+
+[data-theme='monograph-index'] .modal,
+[data-theme='monograph-index'] .context-menu,
+[data-theme='monograph-index'] .profile-popover,
+[data-theme='monograph-index'] .toast,
+[data-theme='monograph-index'] .lock__card,
+[data-theme='monograph-index'] .onboarding {
+  border: 1px solid var(--border-control);
+}
+
+[data-theme='monograph-index'] .section__header-toggle {
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-light);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 4px solid var(--ribbon-0);
+}
+
+[data-theme='monograph-index'] .section__header-toggle[data-ribbon='0'] {
+  border-inline-start-color: var(--ribbon-0);
+}
+[data-theme='monograph-index'] .section__header-toggle[data-ribbon='1'] {
+  border-inline-start-color: var(--ribbon-1);
+}
+[data-theme='monograph-index'] .section__header-toggle[data-ribbon='2'] {
+  border-inline-start-color: var(--ribbon-2);
+}
+[data-theme='monograph-index'] .section__header-toggle[data-ribbon='3'] {
+  border-inline-start-color: var(--ribbon-3);
+}
+[data-theme='monograph-index'] .section__header-toggle[data-ribbon='4'] {
+  border-inline-start-color: var(--ribbon-4);
+}
+[data-theme='monograph-index'] .section__header-toggle[data-ribbon='5'] {
+  border-inline-start-color: var(--ribbon-5);
+}
+
+/* ==================================================================== */
+/* Theme 2: Tabbed Manual — Color-Coded Section Boards & Stepped Snaps  */
+/* ==================================================================== */
+[data-theme='tabbed-manual'] .tile,
+[data-theme='tabbed-manual'] .drawer,
+[data-theme='tabbed-manual'] .mobile-tabs__button,
+[data-theme='tabbed-manual'] .section__header-toggle,
+[data-theme='tabbed-manual'] .modal,
+[data-theme='tabbed-manual'] .context-menu,
+[data-theme='tabbed-manual'] .profile-popover,
+[data-theme='tabbed-manual'] .onboarding {
+  transition-duration: var(--dur-state);
+  transition-timing-function: var(--ease-state);
+}
+
+[data-theme='tabbed-manual'] .modal,
+[data-theme='tabbed-manual'] .context-menu,
+[data-theme='tabbed-manual'] .profile-popover,
+[data-theme='tabbed-manual'] .onboarding {
+  border-top: var(--theme-card-accent-top);
+}
+
+[data-theme='tabbed-manual'] .drawer--tasks .drawer__header {
+  background: var(--section-tasks);
+  color: var(--on-section-tasks);
+  border-bottom-color: var(--section-tasks);
+}
+
+[data-theme='tabbed-manual'] .drawer--notes .drawer__header {
+  background: var(--section-notes);
+  color: var(--on-section-notes);
+  border-bottom-color: var(--section-notes);
+}
+
+[data-theme='tabbed-manual'] .drawer--tasks .drawer__title,
+[data-theme='tabbed-manual'] .drawer--notes .drawer__title,
+[data-theme='tabbed-manual'] .drawer--tasks .drawer__header .icon-button,
+[data-theme='tabbed-manual'] .drawer--notes .drawer__header .icon-button {
+  color: inherit;
+}
+
+[data-theme='tabbed-manual'] .mobile-tabs__button[aria-current='page'][data-view='bookmarks'] {
+  background: var(--section-links);
+  color: var(--on-section-links);
+}
+
+[data-theme='tabbed-manual'] .mobile-tabs__button[aria-current='page'][data-view='tasks'] {
+  background: var(--section-tasks);
+  color: var(--on-section-tasks);
+}
+
+[data-theme='tabbed-manual'] .mobile-tabs__button[aria-current='page'][data-view='notes'] {
+  background: var(--section-notes);
+  color: var(--on-section-notes);
+}
+
+/* ==================================================================== */
+/* Theme 3: Reading Lamp — Calm Paper & Highlighter Emphasis (F6)       */
+/* ==================================================================== */
+[data-theme='reading-lamp'] .tile,
+[data-theme='reading-lamp'] .drawer,
+[data-theme='reading-lamp'] .mobile-tabs__button,
+[data-theme='reading-lamp'] .section__header-toggle,
+[data-theme='reading-lamp'] .modal,
+[data-theme='reading-lamp'] .context-menu,
+[data-theme='reading-lamp'] .profile-popover,
+[data-theme='reading-lamp'] .toast,
+[data-theme='reading-lamp'] .onboarding {
+  transition-duration: var(--dur-state);
+  transition-timing-function: var(--ease-state);
+}
+
+[data-theme='reading-lamp'] .modal,
+[data-theme='reading-lamp'] .context-menu,
+[data-theme='reading-lamp'] .profile-popover,
+[data-theme='reading-lamp'] .onboarding {
+  border: var(--theme-card-border);
+}
+
+[data-theme='reading-lamp'] .omnibar__match {
+  background: var(--marker-bg);
+  color: var(--text-main);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* ---- Danger & Error semantic mapping (F16) ---- */
+.button--danger {
+  background: var(--accent-danger);
+  border-color: var(--accent-danger);
+  color: var(--on-danger);
+}
+
+.context-menu__item--danger,
+.toast--error .toast__message {
+  color: var(--accent-danger-text);
+}
+
+.toast--error {
+  border-color: var(--accent-danger);
+}
+
+.system-header .status-chip[data-state='error'] {
+  border-color: var(--accent-danger);
+}
+
+/* ==================================================================== */
+/* Portable --theme-* Typography, Density & Surface Contract            */
+/* ==================================================================== */
+
+body {
+  font-family: var(--theme-body-font, var(--font-family));
+  line-height: var(--theme-body-lh, var(--line-height-normal));
+}
+
+h1,
+h2,
+h3,
+.brand-area__title,
+.section__title,
+.drawer__title,
+.modal__title {
+  font-family: var(--theme-heading-font, var(--font-family));
+}
+
+.section__badge,
+.status-chip,
+.tile__meta,
+.task__due,
+.note__meta,
+.tab-bar__badge {
+  font-family: var(--theme-meta-font, var(--font-mono));
+  text-transform: var(--theme-meta-transform, none);
+  letter-spacing: var(--theme-meta-tracking, 0.01em);
+}
+
+.launchpad__center {
+  padding-inline: var(--theme-stage-pad, var(--space-md));
+}
+
+.tile-grid,
+.note-list,
+.task-list {
+  gap: var(--theme-card-gap, var(--space-3));
+}
+
+.tile,
+.note,
+.task {
+  border: var(--theme-card-border, 1px solid var(--border-light));
+}
+
+.note,
+.task {
+  padding: var(--theme-card-pad, var(--space-md));
+}
+
+[data-theme='tabbed-manual'] .tile,
+[data-theme='tabbed-manual'] .note {
+  border-top: var(--theme-card-accent-top);
+}
+
+/* ---- Touch-target hardening (F9 — WCAG 2.2 AA / coarse pointers) ---- */
+@media (pointer: coarse) {
+  .task__check,
+  .task__drag,
+  .task__menu-button,
+  .note__action,
+  .note-swatch,
+  .toast__dismiss {
+    min-width: var(--hit-min);
+    min-height: var(--hit-min);
+  }
+}
+
+/* ---- Readable Sync Conflict cards (R2-F2) ---- */
+.sync-conflict__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.sync-conflict__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--theme-card-border, 1px solid var(--border-light));
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.sync-conflict__card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.sync-conflict__time {
+  font-family: var(--theme-meta-font, var(--font-mono));
+  font-size: var(--font-size-xs);
+  color: var(--text-sub);
+}
+
+.sync-conflict__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.sync-conflict__field {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+}
+
+.sync-conflict__field--changed {
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  border-inline-start: 3px solid var(--accent-primary);
+}
+
+.sync-conflict__field-key {
+  font-family: var(--theme-meta-font, var(--font-mono));
+  font-size: var(--font-size-xs);
+  color: var(--text-sub);
+  margin: 0;
+}
+
+.sync-conflict__field-val {
+  font-size: var(--font-size-sm);
+  color: var(--text-main);
+  margin: 0;
+  word-break: break-word;
+}
+
+.sync-conflict__raw {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.sync-conflict__raw summary {
+  cursor: pointer;
+  color: var(--text-sub);
+  margin-bottom: var(--space-sm);
+}
+
+/* ---- BookmarkEditor progressive disclosure (R2-F15) ---- */
+.bookmark-editor__customize {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: var(--bg-subtle);
+}
+
+.bookmark-editor__customize-toggle {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--text-main);
+  list-style-position: outside;
+  margin-inline-start: var(--space-md);
+}
+
+.bookmark-editor__customize-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* ---- Resting discoverability for desktop task/note toolbars (R1-F11) ---- */
+.task__drag,
+.task__menu-button,
+.note__toolbar {
+  opacity: 0.55;
+}
+
+.task:hover .task__drag,
+.task:hover .task__menu-button,
+.task:focus-within .task__drag,
+.task:focus-within .task__menu-button,
+.note:hover .note__toolbar,
+.note:focus-within .note__toolbar {
+  opacity: 1;
+}
+
+/* ---- Color picker pairing in BookmarkEditor (R2-F11) ---- */
+.color-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.color-field__picker {
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 2px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.color-field input[type='text'] {
+  flex: 1;
 }

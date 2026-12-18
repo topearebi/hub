@@ -7,7 +7,7 @@
  */
 
 import { btn, el, field, iconBtn, ICON_CLOSE } from '../utils/dom';
-import { Dialog } from '../utils/dialog';
+import { confirmDialog, Dialog } from '../utils/dialog';
 import { t } from '../utils/i18n';
 import { compressImageFile } from '../core/image';
 import type { AppConfig, ProfileItem } from '../types/schemas';
@@ -43,6 +43,8 @@ export class ProfileEditor {
 
   private avatarData: string | undefined;
   private logoData: string | undefined;
+  private initialSnapshot = '';
+  private confirmingDiscard = false;
 
   constructor(
     private readonly store: ProfileEditorStore,
@@ -53,7 +55,7 @@ export class ProfileEditor {
     this.dialog = new Dialog({
       labelledBy: this.titleId,
       sheet: true,
-      onRequestClose: () => this.close(),
+      onRequestClose: () => void this.requestClose(),
     });
 
     this.nameInput = el('input', {
@@ -130,6 +132,7 @@ export class ProfileEditor {
 
   open(): void {
     this.render();
+    this.initialSnapshot = this.snapshot();
     this.dialog.open(this.nameInput);
   }
 
@@ -137,11 +140,47 @@ export class ProfileEditor {
     this.dialog.close();
   }
 
+  private snapshot(): string {
+    return JSON.stringify([
+      this.nameInput.value.trim(),
+      this.titleInput.value.trim(),
+      this.engineSelect.value,
+      this.themeSelect.value,
+      this.avatarData ?? '',
+      this.logoData ?? '',
+    ]);
+  }
+
+  private isDirty(): boolean {
+    return this.snapshot() !== this.initialSnapshot;
+  }
+
+  private async requestClose(): Promise<void> {
+    if (!this.isDirty()) {
+      this.close();
+      return;
+    }
+    if (this.confirmingDiscard) return;
+    this.confirmingDiscard = true;
+    try {
+      const ok = await confirmDialog({
+        title: t('common.discardChangesTitle'),
+        message: t('common.discardChangesBody'),
+        confirmLabel: t('common.discard'),
+        danger: true,
+        nested: true,
+      });
+      if (ok) this.close();
+    } finally {
+      this.confirmingDiscard = false;
+    }
+  }
+
   private build(): HTMLElement {
     const closeButton = iconBtn(
       ICON_CLOSE,
       t('profileEditor.closeAria'),
-      () => this.close(),
+      () => void this.requestClose(),
       'icon-button modal__close',
     );
 
@@ -154,7 +193,11 @@ export class ProfileEditor {
 
     const saveButton = btn(t('common.save'), {
       className: 'button--primary',
-      onClick: () => void this.handleSave(),
+      submit: true,
+      onClick: (event) => {
+        event.preventDefault();
+        void this.handleSave();
+      },
     });
 
     const deleteButton = btn(t('profileEditor.deleteProfile'), {
@@ -163,12 +206,13 @@ export class ProfileEditor {
     });
 
     const actions = el('div', {
-      className: 'settings-actions',
+      className: 'modal__actions',
       children: [deleteButton, saveButton],
     });
 
-    const body = el('div', {
+    const body = el('form', {
       className: 'modal__body',
+      attrs: { novalidate: '' },
       children: [
         field(t('profileEditor.fieldName'), this.nameInput),
         field(t('profileEditor.fieldHubTitle'), this.titleInput),
@@ -187,6 +231,10 @@ export class ProfileEditor {
         this.statusEl,
         actions,
       ],
+    });
+    body.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void this.handleSave();
     });
 
     this.dialog.content.appendChild(header);

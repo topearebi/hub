@@ -51,6 +51,9 @@ export const MESSAGES: Record<string, string> = {
   'sync.choose.local': 'Use this device’s version',
   'sync.choose.remote': 'Use GitHub’s version',
   'sync.exportConflict': 'Export both versions',
+  'sync.viewRawJson': 'View raw JSON',
+  'sync.updatedAt': 'Updated {time}',
+  'sync.deletedFlag': 'Deleted',
   'sync.changedConflict':
     'The record changed or could not be saved. Close and reopen the conflict inbox before choosing again.',
   'sync.collection.profiles': 'Profile',
@@ -124,6 +127,13 @@ export const MESSAGES: Record<string, string> = {
   'header.toggleScratchpad': 'Toggle scratchpad',
   'header.home': 'Home',
   'header.profileMenu': 'Profile menu',
+  'header.theme': 'Theme',
+  'header.switchVisualTheme': 'Switch visual theme',
+  'header.visualThemeStatus': 'Visual theme: {name}. Activate to switch.',
+  'header.modeLight': 'Light',
+  'header.modeDark': 'Dark',
+  'header.switchColorMode': 'Switch light or dark mode',
+  'header.colorModeStatus': 'Color mode: {mode}. Activate to switch.',
 
   /* ---- Status chip ---- */
   'status.local': 'Saved on this device',
@@ -193,6 +203,7 @@ export const MESSAGES: Record<string, string> = {
 
   /* ---- Recently deleted ---- */
   'recentlyDeleted.ended': 'Recovery ended. Sync deletion markers retained.',
+  'recentlyDeleted.restored': 'Restored.',
   'recentlyDeleted.confirmEnd': 'End recovery?',
   'recentlyDeleted.heading': 'Recently deleted',
   'recentlyDeleted.empty':
@@ -357,6 +368,7 @@ export const MESSAGES: Record<string, string> = {
   'bookmarkEditor.presetCyber': 'Cyber',
   'bookmarkEditor.presetFrost': 'Frost',
   'bookmarkEditor.livePreview': 'Live Preview',
+  'bookmarkEditor.customize': 'Customize appearance & options',
   'bookmarkEditor.newCategoryOption': 'New category…',
   'bookmarkEditor.errorUrlRequired': 'Enter a URL for this bookmark.',
   'bookmarkEditor.errorUrlInvalid': 'That does not look like a valid URL.',
@@ -410,7 +422,12 @@ export const MESSAGES: Record<string, string> = {
   'settings.heading': 'Settings',
   'settings.closeAria': 'Close settings',
   'settings.general': 'General',
-  'settings.theme': 'Theme',
+  'settings.theme': 'Color mode',
+  'settings.visualTheme': 'Visual theme',
+  'settings.disableLock': 'Disable app lock',
+  'settings.disableLockTitle': 'Disable app lock?',
+  'settings.disableLockBody':
+    'Hub will open without biometric or screen-lock verification on this device.',
   'settings.saveGeneral': 'Save general',
   'settings.searchEngines': 'Search engines',
   'settings.searchEnginesHelp': 'Manage providers available in the Omnibar. Default: {default}.',
@@ -457,6 +474,9 @@ export const MESSAGES: Record<string, string> = {
   'settings.advancedSaved': 'Advanced settings saved.',
   'settings.saveFailed': 'Could not save settings. Try again.',
   'settings.tokenRemoved': 'Token removed.',
+  'settings.removeTokenTitle': 'Remove saved GitHub token?',
+  'settings.removeTokenBody':
+    'Background sync will stop until you add a new Personal Access Token.',
   'settings.tokenRemoveFailed': 'Could not remove the token.',
   'settings.requestingPersist': 'Requesting persistent storage…',
   'settings.persistRequested': 'Persistent storage requested.',

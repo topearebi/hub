@@ -121,7 +121,7 @@ export class NotesDrawer {
     );
     this.capturePin.setAttribute('aria-pressed', 'false');
 
-    const closeButton = btn(t('common.close'), { onClick: () => this.closeCapture() });
+    const closeButton = btn(t('common.close'), { onClick: () => this.closeCapture(true) });
     const saveButton = btn(t('common.save'), {
       className: 'button--primary',
       onClick: () => {
@@ -251,7 +251,14 @@ export class NotesDrawer {
     this.captureTitle.focus();
   }
 
-  private closeCapture(): void {
+  private closeCapture(autoSave = false): void {
+    if (
+      autoSave &&
+      (this.captureTitle.value.trim().length > 0 || this.captureContent.value.trim().length > 0)
+    ) {
+      void this.saveCapture();
+      return;
+    }
     this.captureEl.hidden = true;
     this.captureTitle.value = '';
     this.captureContent.value = '';
@@ -336,6 +343,7 @@ export class NotesDrawer {
     let swiped = false;
     attachSwipe(card, {
       ignoreSelector: '.note__toolbar',
+      threshold: 110,
       onSwipeLeft: () => {
         swiped = true;
         window.setTimeout(() => {

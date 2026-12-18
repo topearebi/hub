@@ -90,6 +90,13 @@ it('tests the saved credential without redisplaying it and coordinates removal',
   [...modal.element.querySelectorAll('button')]
     .find((button) => button.textContent === 'Remove')
     ?.click();
+  await vi.waitFor(() => {
+    const confirmBtn = document.querySelector<HTMLButtonElement>(
+      '[role="alertdialog"] .button--danger',
+    );
+    expect(confirmBtn).toBeTruthy();
+    confirmBtn?.click();
+  });
   await vi.waitFor(() => expect(onRemoveToken).toHaveBeenCalledTimes(1));
   modal.close();
   modal.element.remove();

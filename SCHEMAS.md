@@ -352,6 +352,7 @@ export interface AppConfig {
 
   /** Viewport & Appearance */
   theme: 'auto' | 'light' | 'dark';
+  visual_theme?: string; // local-only visual theme pack id (default: 'monograph-index'), never synced
 
   /** Persistent UI Drawer Layout State (Desktop only) */
   pinned_drawers: {
@@ -606,6 +607,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   github_branch: 'main',
   github_file_path: '.hub/data.json',
   theme: 'auto',
+  visual_theme: 'monograph-index',
   pinned_drawers: {
     tasks: false,
     notes: false,

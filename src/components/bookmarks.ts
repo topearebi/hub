@@ -8,6 +8,7 @@
 
 import { btn, clearChildren, el, iconBtn, svg, ICON_CHEVRON, ICON_MORE } from '../utils/dom';
 import { t, tp } from '../utils/i18n';
+import { categoryRibbonIndex } from '../utils/theme';
 import { Menu } from '../utils/menu';
 import type { MenuItemSpec } from '../utils/menu';
 import { canShare, share } from '../utils/share';
@@ -432,6 +433,7 @@ export class BookmarksView {
         className: 'section__header-toggle',
         attrs: {
           type: 'button',
+          'data-ribbon': String(categoryRibbonIndex(category.id)),
           'aria-expanded': isCollapsed ? 'false' : 'true',
           'aria-controls': gridId!,
           'aria-label': isCollapsed

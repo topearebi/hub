@@ -79,13 +79,14 @@ export class StatusChip {
 
   constructor(private readonly callbacks: StatusChipCallbacks) {
     this.icon = el('span', { className: 'status-chip__icon' });
-    this.label = el('span', { className: 'status-chip__label' });
+    this.label = el('span', {
+      className: 'status-chip__label',
+      attrs: { role: 'status', 'aria-live': 'polite' },
+    });
     this.element = el('button', {
       className: 'status-chip',
       attrs: {
         type: 'button',
-        role: 'status',
-        'aria-live': 'polite',
         'data-state': 'local',
       },
       children: [this.icon, this.label],

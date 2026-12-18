@@ -15,6 +15,7 @@ import {
   el,
   iconBtn,
   svg,
+  ICON_CLOSE,
   ICON_DOWN,
   ICON_PLUS,
   ICON_TRASH,
@@ -71,7 +72,13 @@ export class CategoryManager {
       attrs: { id: this.titleId },
       text: t('categoryManager.heading'),
     });
-    const header = el('header', { className: 'modal__header', children: [title] });
+    const closeButton = iconBtn(
+      ICON_CLOSE,
+      t('common.close'),
+      () => this.close(),
+      'icon-button modal__close',
+    );
+    const header = el('header', { className: 'modal__header', children: [title, closeButton] });
 
     this.listEl = el('div', { className: 'category-manager__list' });
 

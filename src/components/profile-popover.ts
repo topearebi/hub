@@ -52,7 +52,12 @@ export class ProfilePopover {
     });
 
     document.addEventListener('mousedown', (event) => {
-      if (this.isOpen && !this.element.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        this.isOpen &&
+        !this.element.contains(target) &&
+        !(this.anchor && this.anchor.contains(target))
+      ) {
         this.close();
       }
     });
@@ -77,10 +82,11 @@ export class ProfilePopover {
     this.anchor = anchor;
     const rect = anchor.getBoundingClientRect();
     this.element.style.setProperty('--popover-top', `${rect.bottom + 8}px`);
-    this.element.style.setProperty(
-      '--popover-right',
-      `${Math.max(8, window.innerWidth - rect.right)}px`,
+    const rightOffset = Math.max(
+      8,
+      Math.min(window.innerWidth - 220, window.innerWidth - rect.right),
     );
+    this.element.style.setProperty('--popover-right', `${rightOffset}px`);
     this.element.classList.add('is-open');
     anchor.setAttribute('aria-expanded', 'true');
     this.isOpen = true;
@@ -88,11 +94,13 @@ export class ProfilePopover {
   }
 
   close(): void {
+    const prevAnchor = this.anchor;
     this.keyboard.deactivate();
     this.element.classList.remove('is-open');
-    this.anchor?.setAttribute('aria-expanded', 'false');
+    prevAnchor?.setAttribute('aria-expanded', 'false');
     this.anchor = null;
     this.isOpen = false;
+    prevAnchor?.focus();
   }
 
   /** True when the popover is currently visible. */
@@ -105,9 +113,14 @@ export class ProfilePopover {
     const activeId = this.store.activeProfile?.id;
 
     for (const profile of this.store.profiles) {
+      const isActive = profile.id === activeId;
       const item = el('button', {
-        className: `profile-popover__item${profile.id === activeId ? ' is-active' : ''}`,
-        attrs: { type: 'button', role: 'menuitem' },
+        className: `profile-popover__item${isActive ? ' is-active' : ''}`,
+        attrs: {
+          type: 'button',
+          role: 'menuitemradio',
+          'aria-checked': isActive ? 'true' : 'false',
+        },
         children: [
           el('span', {
             className: 'profile-popover__avatar',

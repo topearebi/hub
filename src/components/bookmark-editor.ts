@@ -546,21 +546,64 @@ export class BookmarkEditor {
       children: [this.deleteButton, saveButton],
     });
 
+    const withColorPicker = (input: HTMLInputElement, label: string): HTMLElement => {
+      const picker = el('input', {
+        className: 'color-field__picker',
+        attrs: { type: 'color', title: label, 'aria-label': `${label} (picker)` },
+      });
+      const syncPicker = (): void => {
+        const val = input.value.trim();
+        if (/^#[0-9a-f]{6}$/i.test(val)) picker.value = val;
+      };
+      picker.addEventListener('input', () => {
+        input.value = picker.value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      input.addEventListener('input', syncPicker);
+      syncPicker();
+      return el('div', { className: 'color-field', children: [input, picker] });
+    };
+
+    const customize = el('details', {
+      className: 'bookmark-editor__customize',
+      children: [
+        el('summary', {
+          className: 'bookmark-editor__customize-toggle',
+          text: t('bookmarkEditor.customize'),
+        }),
+        el('div', {
+          className: 'bookmark-editor__customize-body',
+          children: [
+            field(t('bookmarkEditor.fieldDescription'), this.descriptionInput),
+            field(t('bookmarkEditor.fieldCardSize'), this.cardSizeSelect),
+            previewSection,
+            field(t('bookmarkEditor.presets'), presetsRow),
+            field(
+              t('bookmarkEditor.fieldBgColor'),
+              withColorPicker(this.bgInput, t('bookmarkEditor.fieldBgColor')),
+            ),
+            field(
+              t('bookmarkEditor.fieldTextColor'),
+              withColorPicker(this.textInput, t('bookmarkEditor.fieldTextColor')),
+            ),
+            field(
+              t('bookmarkEditor.fieldBorderColor'),
+              withColorPicker(this.borderInput, t('bookmarkEditor.fieldBorderColor')),
+            ),
+            field(t('bookmarkEditor.fieldAlt'), this.altInput),
+            field(t('bookmarkEditor.fieldIcon'), this.iconInput),
+            field(t('bookmarkEditor.fieldHotkey'), this.hotkeySelect),
+          ],
+        }),
+      ],
+    });
+
     const form = el('form', { className: 'modal__body', attrs: { novalidate: '' } });
     form.append(
       field(t('bookmarkEditor.fieldTitle'), this.titleInput),
       field(t('bookmarkEditor.fieldUrl'), this.urlInput),
-      field(t('bookmarkEditor.fieldDescription'), this.descriptionInput),
-      field(t('bookmarkEditor.fieldCardSize'), this.cardSizeSelect),
-      previewSection,
-      field(t('bookmarkEditor.presets'), presetsRow),
-      field(t('bookmarkEditor.fieldBgColor'), this.bgInput),
-      field(t('bookmarkEditor.fieldTextColor'), this.textInput),
-      field(t('bookmarkEditor.fieldBorderColor'), this.borderInput),
-      field(t('bookmarkEditor.fieldAlt'), this.altInput),
       categoryLabel,
-      field(t('bookmarkEditor.fieldIcon'), this.iconInput),
-      field(t('bookmarkEditor.fieldHotkey'), this.hotkeySelect),
+      customize,
       this.statusEl,
       actions,
     );

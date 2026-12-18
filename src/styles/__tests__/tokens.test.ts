@@ -4,22 +4,19 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-/**
- * Guards the token layer (DESIGN.md §2.1). The dark palette is declared twice —
- * once for the auto theme (media query) and once for the explicit override —
- * because CSS cannot share one block between the two. These tests fail the build
- * if the duplicates ever drift or if legacy aliases creep back in.
- */
-
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CSS = readFileSync(join(HERE, '..', 'tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const CSS = readFileSync(join(HERE, '..', '..', 'vendor', 'themes', 'themes.css'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\//g,
+  '',
+);
+const COMPONENTS_CSS = readFileSync(join(HERE, '..', 'components.css'), 'utf8');
+const LAYOUT_CSS = readFileSync(join(HERE, '..', 'layout.css'), 'utf8');
 
 interface Block {
   selector: string;
   body: string;
 }
 
-/** Split a stylesheet into `{ selector, body }` blocks, recursing into at-rules. */
 function ruleBlocks(source: string): Block[] {
   const blocks: Block[] = [];
   let i = 0;
@@ -40,7 +37,6 @@ function ruleBlocks(source: string): Block[] {
   return blocks;
 }
 
-/** Body of the first rule (searching into `@media`) whose selector matches. */
 function findRule(source: string, predicate: (selector: string) => boolean): string | null {
   for (const block of ruleBlocks(source)) {
     if (block.selector.startsWith('@media')) {
@@ -53,7 +49,6 @@ function findRule(source: string, predicate: (selector: string) => boolean): str
   return null;
 }
 
-/** Parse `--token: value` declarations from a rule body. */
 function parseDecls(body: string): Record<string, string> {
   const map: Record<string, string> = {};
   for (const decl of body.split(';')) {
@@ -65,60 +60,89 @@ function parseDecls(body: string): Record<string, string> {
   return map;
 }
 
-const darkFromMedia = parseDecls(
-  findRule(CSS, (s) => s.includes(":root:not([data-theme='light'])")) ?? '',
-);
-const darkFromAttr = parseDecls(findRule(CSS, (s) => s === "[data-theme='dark']") ?? '');
+describe('tokens.css multi-theme contract', () => {
+  it('defines light and dark packs for monograph-index, tabbed-manual, and reading-lamp', () => {
+    const monoLight = parseDecls(
+      findRule(CSS, (s) => s.includes("[data-theme='monograph-index']") && !s.includes('dark')) ??
+        '',
+    );
+    const monoDark = parseDecls(
+      findRule(CSS, (s) => s.includes("[data-theme='monograph-index'][data-mode='dark']")) ?? '',
+    );
+    const manualLight = parseDecls(
+      findRule(CSS, (s) => s === "[data-theme='tabbed-manual']") ?? '',
+    );
+    const manualDark = parseDecls(
+      findRule(CSS, (s) => s === "[data-theme='tabbed-manual'][data-mode='dark']") ?? '',
+    );
+    const lampLight = parseDecls(findRule(CSS, (s) => s === "[data-theme='reading-lamp']") ?? '');
+    const lampDark = parseDecls(
+      findRule(CSS, (s) => s === "[data-theme='reading-lamp'][data-mode='dark']") ?? '',
+    );
 
-describe('tokens.css dark declarations', () => {
-  it('declares a non-empty dark set in both places', () => {
-    expect(Object.keys(darkFromMedia).length).toBeGreaterThan(0);
-    expect(Object.keys(darkFromAttr).length).toBeGreaterThan(0);
+    expect(Object.keys(monoLight).length).toBeGreaterThan(20);
+    expect(Object.keys(monoDark).length).toBeGreaterThan(20);
+    expect(Object.keys(manualLight).length).toBeGreaterThan(20);
+    expect(Object.keys(manualDark).length).toBeGreaterThan(20);
+    expect(Object.keys(lampLight).length).toBeGreaterThan(20);
+    expect(Object.keys(lampDark).length).toBeGreaterThan(20);
   });
 
-  it('keeps the media-query and attribute dark sets identical (DESIGN.md §2.1)', () => {
-    expect(darkFromAttr).toEqual(darkFromMedia);
+  it('defines required semantic, shell-header, section-context, and focus tokens', () => {
+    const base = parseDecls(findRule(CSS, (s) => s === ':root') ?? '');
+    const mono = parseDecls(
+      findRule(CSS, (s) => s.includes("[data-theme='monograph-index']") && !s.includes('dark')) ??
+        '',
+    );
+    const merged = { ...base, ...mono };
+    for (const key of [
+      '--border-control',
+      '--focus-color',
+      '--surface-header',
+      '--on-header',
+      '--section-links',
+      '--section-tasks',
+      '--section-notes',
+      '--accent-primary',
+      '--accent-success',
+      '--accent-warning',
+      '--accent-danger',
+      '--dur-state',
+      '--ease-state',
+    ]) {
+      expect(merged[key]).toBeDefined();
+    }
+    expect(merged['--focus-ring']).toContain('--focus-color');
   });
-});
 
-describe('tokens.css palette integrity', () => {
-  it('defines the control-boundary and focus tokens (G-03, G-04)', () => {
-    const root = parseDecls(findRule(CSS, (s) => s === ':root') ?? '');
-    expect(root['--border-control']).toBeDefined();
-    expect(root['--focus-color']).toBeDefined();
-    expect(root['--focus-ring']).toContain('--focus-color');
+  it('sets color-scheme across light and dark packs', () => {
+    expect(findRule(CSS, (s) => s === ':root')).toContain('color-scheme: light');
+    expect(
+      findRule(CSS, (s) => s.includes("[data-theme='monograph-index'][data-mode='dark']")),
+    ).toContain('color-scheme: dark');
+    expect(findRule(CSS, (s) => s === "[data-theme='tabbed-manual']")).toContain(
+      'color-scheme: light',
+    );
+    expect(findRule(CSS, (s) => s === "[data-theme='tabbed-manual'][data-mode='dark']")).toContain(
+      'color-scheme: dark',
+    );
   });
 
-  it('sets color-scheme for the root and both explicit themes (G-05)', () => {
-    expect(findRule(CSS, (s) => s === ':root')).toContain('color-scheme: light dark');
-    expect(findRule(CSS, (s) => s === "[data-theme='light']")).toContain('color-scheme: light');
-    expect(findRule(CSS, (s) => s === "[data-theme='dark']")).toContain('color-scheme: dark');
-  });
-
-  it('removes every legacy alias (G-05)', () => {
+  it('contains zero legacy hue-named tokens in tokens.css, components.css, or layout.css', () => {
     const legacy = [
+      '--accent-terracotta',
+      '--accent-sage',
+      '--accent-amber',
       '--bg-primary',
       '--bg-surface',
-      '--bg-surface-elevated',
-      '--border-subtle',
-      '--border-active',
-      '--border-focus',
       '--text-primary',
       '--text-secondary',
-      '--text-muted',
       '--accent-warm',
-      '--radius-card',
-      '--radius-input',
-      '--shadow-subtle',
-      '--shadow-elevated',
-      '--shadow-sm',
-      '--shadow-md',
-      '--shadow-lg',
-      '--transition-speed',
-      '--font-family-legacy',
     ];
     for (const token of legacy) {
-      expect(CSS).not.toContain(`${token}:`);
+      expect(CSS).not.toContain(token);
+      expect(COMPONENTS_CSS).not.toContain(token);
+      expect(LAYOUT_CSS).not.toContain(token);
     }
   });
 });

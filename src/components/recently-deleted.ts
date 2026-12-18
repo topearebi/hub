@@ -10,7 +10,7 @@
  * Built on the shared `Dialog` primitive and the XSS-safe `el()` helper.
  */
 
-import { btn, clearChildren, el } from '../utils/dom';
+import { btn, clearChildren, el, iconBtn, ICON_CLOSE } from '../utils/dom';
 import { confirmDialog, Dialog } from '../utils/dialog';
 import { t, tp } from '../utils/i18n';
 import { showToast } from './toast';
@@ -71,7 +71,13 @@ export class RecentlyDeleted {
       attrs: { id: this.titleId },
       text: t('recentlyDeleted.heading'),
     });
-    const header = el('header', { className: 'modal__header', children: [title] });
+    const closeButton = iconBtn(
+      ICON_CLOSE,
+      t('common.close'),
+      () => this.close(),
+      'icon-button modal__close',
+    );
+    const header = el('header', { className: 'modal__header', children: [title, closeButton] });
     this.bodyEl = el('div', { className: 'modal__body' });
 
     this.dialog.content.appendChild(header);
@@ -177,7 +183,10 @@ export class RecentlyDeleted {
       children: [
         btn(t('common.restore'), {
           onClick: () => {
-            void this.store.restoreProfile(profile.id).then(() => this.afterChange());
+            void this.store.restoreProfile(profile.id).then(() => {
+              this.afterChange();
+              showToast(t('recentlyDeleted.restored'), { variant: 'success' });
+            });
           },
         }),
         btn(t('recentlyDeleted.deleteNow'), {
@@ -222,7 +231,10 @@ export class RecentlyDeleted {
       children: [
         btn(t('common.restore'), {
           onClick: () => {
-            void this.restoreItem(storeName, id).then(() => this.afterChange());
+            void this.restoreItem(storeName, id).then(() => {
+              this.afterChange();
+              showToast(t('recentlyDeleted.restored'), { variant: 'success' });
+            });
           },
         }),
         btn(t('recentlyDeleted.deleteNow'), {

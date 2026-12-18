@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const read = (name: string): string => readFileSync(join(HERE, '..', name), 'utf8');
 
-const TOKENS = read('tokens.css');
+const TOKENS = readFileSync(join(HERE, '..', '..', 'vendor', 'themes', 'themes.css'), 'utf8');
 const LAYOUT = read('layout.css');
 const COMPONENTS = read('components.css');
 
