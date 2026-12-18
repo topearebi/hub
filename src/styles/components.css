@@ -2489,14 +2489,27 @@ textarea {
 }
 
 @media (max-width: 520px) {
-  .system-header {
-    max-width: 100%;
+  html,
+  body {
     overflow-x: clip;
   }
 
+  .system-header {
+    max-width: 100%;
+    overflow-x: clip;
+    gap: var(--space-xs);
+    padding-inline: var(--space-sm);
+  }
+
+  .system-header__left,
+  .system-header__right {
+    min-width: 0;
+    gap: var(--space-xs);
+  }
+
   .theme-switch-button {
-    padding: 0 var(--space-sm);
-    max-width: 78px;
+    padding: 0 var(--space-xs);
+    max-width: 64px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
