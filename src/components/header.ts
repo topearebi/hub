@@ -170,6 +170,12 @@ export class Header {
     this.modeButton.title = status;
   }
 
+  /** Show or hide the color mode toggle button (hidden for single-mode themes). */
+  setColorModeVisible(visible: boolean): void {
+    if (!this.modeButton) return;
+    this.modeButton.hidden = !visible;
+  }
+
   /** Reflect a drawer's open state on its toggle (G-31). */
   setDrawerExpanded(key: 'tasks' | 'notes', expanded: boolean): void {
     const toggle = key === 'tasks' ? this.tasksToggle : this.notesToggle;

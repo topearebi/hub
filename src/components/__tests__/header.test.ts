@@ -60,4 +60,20 @@ describe('Header', () => {
     expect(header.element.classList.contains('is-wco-narrow-status')).toBe(false);
     expect(header.element.classList.contains('is-wco-narrow-home')).toBe(false);
   });
+
+  it('shows or hides the color mode button via setColorModeVisible', () => {
+    const header = makeHeader({
+      onCycleVisualTheme: vi.fn(),
+      onToggleColorMode: vi.fn(),
+    });
+    const buttons = header.element.querySelectorAll<HTMLButtonElement>('.theme-switch-button');
+    expect(buttons).toHaveLength(2);
+    const modeBtn = buttons[1]!;
+
+    header.setColorModeVisible(false);
+    expect(modeBtn.hidden).toBe(true);
+
+    header.setColorModeVisible(true);
+    expect(modeBtn.hidden).toBe(false);
+  });
 });

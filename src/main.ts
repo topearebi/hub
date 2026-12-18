@@ -455,9 +455,21 @@ async function bootstrap(): Promise<void> {
       });
     },
     onToggleColorMode: () => {
+      if (!getVisualThemeMeta(store.appConfig.visual_theme).supportsModeToggle) return;
       const currentMode = document.documentElement.getAttribute('data-mode');
       const nextMode: 'light' | 'dark' = currentMode === 'dark' ? 'light' : 'dark';
-      void store.updateConfig({ theme: nextMode }).then(() => {
+      const activeProfile = store.activeProfile;
+      const updates: Promise<unknown>[] = [store.updateConfig({ theme: nextMode })];
+      if (activeProfile && activeProfile.theme !== undefined && activeProfile.theme !== nextMode) {
+        updates.push(
+          store.upsertProfile({
+            ...activeProfile,
+            theme: nextMode,
+            updated_at: Date.now(),
+          }),
+        );
+      }
+      void Promise.all(updates).then(() => {
         applyTheme(nextMode);
       });
     },
@@ -1145,8 +1157,10 @@ async function bootstrap(): Promise<void> {
   /* ---- Profile / theme helpers ---- */
   function applyTheme(theme: 'auto' | 'light' | 'dark'): void {
     const applied = applyVisualTheme(store.appConfig.visual_theme, theme);
-    header.setVisualThemeLabel(getVisualThemeMeta(applied.theme).label);
+    const meta = getVisualThemeMeta(applied.theme);
+    header.setVisualThemeLabel(meta.label);
     header.setColorModeLabel(applied.mode);
+    header.setColorModeVisible(meta.supportsModeToggle);
   }
 
   watchSystemColorMode(() => {

@@ -7,16 +7,13 @@
     botanical: 'flowery',
     'magic-midnight': 'magic',
   };
-  let saved = 'auto';
+  let saved = '';
   try {
-    saved = localStorage.getItem('ui-theme') || 'auto';
+    saved = localStorage.getItem('ui-theme') || '';
   } catch {
-    saved = 'auto';
+    saved = '';
   }
-  const isDark =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const target = saved === 'auto' ? (isDark ? 'magic' : 'earthy-forest') : aliases[saved] || saved;
+  const target = !saved || saved === 'auto' ? 'earthy-forest' : aliases[saved] || saved;
   document.documentElement.setAttribute('data-theme', target);
+  document.documentElement.setAttribute('data-mode', target === 'magic' ? 'dark' : 'light');
 })();

@@ -18,6 +18,7 @@ export interface VisualThemeMeta {
   readonly name: string;
   readonly mode: ResolvedColorMode;
   readonly pair: string;
+  readonly supportsModeToggle: boolean;
 }
 
 const LEGACY_ALIASES: Readonly<Record<string, string>> = {
@@ -38,6 +39,7 @@ export const VISUAL_THEMES: readonly VisualThemeMeta[] = Object.freeze(
       name: t.name,
       mode: t.mode === 'dark' ? 'dark' : 'light',
       pair: t.pair,
+      supportsModeToggle: false,
     }),
   ),
 );
@@ -88,20 +90,9 @@ export function applyVisualTheme(
   visualTheme: unknown,
   modePref: ColorModePreference = 'auto',
 ): { theme: string; mode: ResolvedColorMode } {
+  void modePref;
   const normalized = normalizeVisualTheme(visualTheme);
-  const meta = getVisualThemeMeta(normalized);
-  const resolvedMode = resolveColorMode(modePref);
-
-  // When the user explicitly requests dark mode on a light theme (or OS is dark
-  // in auto mode), switch to its paired dark theme; otherwise use the selected theme.
-  const activeId =
-    resolvedMode === 'dark' && meta.mode === 'light'
-      ? normalizeVisualTheme(meta.pair || DEFAULT_DARK_THEME)
-      : resolvedMode === 'light' && meta.mode === 'dark' && modePref === 'light'
-        ? normalizeVisualTheme(meta.pair || DEFAULT_VISUAL_THEME)
-        : meta.id;
-
-  const activeMeta = getVisualThemeMeta(activeId);
+  const activeMeta = getVisualThemeMeta(normalized);
 
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', activeMeta.id);
@@ -110,10 +101,7 @@ export function applyVisualTheme(
   }
 
   try {
-    localStorage.setItem(
-      'ui-theme',
-      modePref === 'auto' && activeMeta.id === DEFAULT_VISUAL_THEME ? 'auto' : activeMeta.id,
-    );
+    localStorage.setItem('ui-theme', activeMeta.id);
   } catch {
     // Ignore storage errors in restricted contexts
   }

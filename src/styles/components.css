@@ -2580,92 +2580,6 @@ textarea {
   border-inline-start-color: var(--ribbon-5);
 }
 
-/* ==================================================================== */
-/* Theme 2: Tabbed Manual — Color-Coded Section Boards & Stepped Snaps  */
-/* ==================================================================== */
-[data-theme='tabbed-manual'] .tile,
-[data-theme='tabbed-manual'] .drawer,
-[data-theme='tabbed-manual'] .mobile-tabs__button,
-[data-theme='tabbed-manual'] .section__header-toggle,
-[data-theme='tabbed-manual'] .modal,
-[data-theme='tabbed-manual'] .context-menu,
-[data-theme='tabbed-manual'] .profile-popover,
-[data-theme='tabbed-manual'] .onboarding {
-  transition-duration: var(--dur-state);
-  transition-timing-function: var(--ease-state);
-}
-
-[data-theme='tabbed-manual'] .modal,
-[data-theme='tabbed-manual'] .context-menu,
-[data-theme='tabbed-manual'] .profile-popover,
-[data-theme='tabbed-manual'] .onboarding {
-  border-top: var(--theme-card-accent-top);
-}
-
-[data-theme='tabbed-manual'] .drawer--tasks .drawer__header {
-  background: var(--section-tasks);
-  color: var(--on-section-tasks);
-  border-bottom-color: var(--section-tasks);
-}
-
-[data-theme='tabbed-manual'] .drawer--notes .drawer__header {
-  background: var(--section-notes);
-  color: var(--on-section-notes);
-  border-bottom-color: var(--section-notes);
-}
-
-[data-theme='tabbed-manual'] .drawer--tasks .drawer__title,
-[data-theme='tabbed-manual'] .drawer--notes .drawer__title,
-[data-theme='tabbed-manual'] .drawer--tasks .drawer__header .icon-button,
-[data-theme='tabbed-manual'] .drawer--notes .drawer__header .icon-button {
-  color: inherit;
-}
-
-[data-theme='tabbed-manual'] .mobile-tabs__button[aria-current='page'][data-view='bookmarks'] {
-  background: var(--section-links);
-  color: var(--on-section-links);
-}
-
-[data-theme='tabbed-manual'] .mobile-tabs__button[aria-current='page'][data-view='tasks'] {
-  background: var(--section-tasks);
-  color: var(--on-section-tasks);
-}
-
-[data-theme='tabbed-manual'] .mobile-tabs__button[aria-current='page'][data-view='notes'] {
-  background: var(--section-notes);
-  color: var(--on-section-notes);
-}
-
-/* ==================================================================== */
-/* Theme 3: Reading Lamp — Calm Paper & Highlighter Emphasis (F6)       */
-/* ==================================================================== */
-[data-theme='reading-lamp'] .tile,
-[data-theme='reading-lamp'] .drawer,
-[data-theme='reading-lamp'] .mobile-tabs__button,
-[data-theme='reading-lamp'] .section__header-toggle,
-[data-theme='reading-lamp'] .modal,
-[data-theme='reading-lamp'] .context-menu,
-[data-theme='reading-lamp'] .profile-popover,
-[data-theme='reading-lamp'] .toast,
-[data-theme='reading-lamp'] .onboarding {
-  transition-duration: var(--dur-state);
-  transition-timing-function: var(--ease-state);
-}
-
-[data-theme='reading-lamp'] .modal,
-[data-theme='reading-lamp'] .context-menu,
-[data-theme='reading-lamp'] .profile-popover,
-[data-theme='reading-lamp'] .onboarding {
-  border: var(--theme-card-border);
-}
-
-[data-theme='reading-lamp'] .omnibar__match {
-  background: var(--marker-bg);
-  color: var(--text-main);
-  padding: 0 2px;
-  border-radius: 2px;
-}
-
 /* ---- Danger & Error semantic mapping (F16) ---- */
 .button--danger {
   background: var(--accent-danger);
@@ -2735,11 +2649,6 @@ h3,
 .note,
 .task {
   padding: var(--theme-card-pad, var(--space-md));
-}
-
-[data-theme='tabbed-manual'] .tile,
-[data-theme='tabbed-manual'] .note {
-  border-top: var(--theme-card-accent-top);
 }
 
 /* ---- Touch-target hardening (F9 — WCAG 2.2 AA / coarse pointers) ---- */

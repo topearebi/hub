@@ -19,9 +19,14 @@ describe('visual theme controller', () => {
     document.head.replaceChildren(meta);
   });
 
-  it('applies dark paired theme when dark mode is requested on a light theme', () => {
-    const res = applyVisualTheme('earthy-forest', 'dark');
-    expect(res).toEqual({ theme: 'magic', mode: 'dark' });
+  it('keeps the selected single-mode theme instead of swapping to its pair when mode differs', () => {
+    const lightOnDark = applyVisualTheme('earthy-forest', 'dark');
+    expect(lightOnDark).toEqual({ theme: 'earthy-forest', mode: 'light' });
+    expect(document.documentElement.getAttribute('data-theme')).toBe('earthy-forest');
+    expect(document.documentElement.getAttribute('data-mode')).toBe('light');
+
+    const darkOnLight = applyVisualTheme('magic', 'light');
+    expect(darkOnLight).toEqual({ theme: 'magic', mode: 'dark' });
     expect(document.documentElement.getAttribute('data-theme')).toBe('magic');
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
   });
@@ -40,7 +45,7 @@ describe('visual theme controller', () => {
     expect(document.documentElement.getAttribute('data-mode')).toBe('light');
   });
 
-  it('re-resolves data-mode live when matchMedia changes in auto mode', () => {
+  it('keeps the selected single-mode theme when matchMedia changes in auto mode', () => {
     let matches = false;
     const listeners: Array<() => void> = [];
     vi.stubGlobal('matchMedia', () => ({
@@ -65,8 +70,8 @@ describe('visual theme controller', () => {
 
     matches = true;
     for (const fn of listeners) fn();
-    expect(document.documentElement.getAttribute('data-theme')).toBe('magic');
-    expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('monograph');
+    expect(document.documentElement.getAttribute('data-mode')).toBe('light');
     unsub();
     vi.unstubAllGlobals();
   });
