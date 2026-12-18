@@ -24,7 +24,15 @@ You are an expert Systems Architect and Senior Frontend Systems Engineer. You ar
 4. **No External CDNs or Third-Party Requests:** All icons (SVGs), fonts, and styles must be local to the repository. No Google Fonts, FontAwesome, or CDN scripts. At runtime Hub may contact only its own origin and, when the user has enabled sync, `api.github.com`. There is no telemetry (the former IP/location/weather lookups were removed).
 5. **No Regressions / Strict Verification:** Every task must compile without TypeScript warnings (`npm run typecheck`) and pass automated tests (`npm run test`) before being marked complete.
 6. **Every Input Method, Every Device:** A feature is not complete until it works by touch (≥ 44 px targets, no hover-only controls), keyboard, and screen reader, at phone, tablet and desktop sizes, in light, dark and high-contrast modes (`DESIGN.md`, `docs/accessibility.md`).
-7. **Design Tokens Are the Only Source of Style:** Consume `DESIGN.md` §2 tokens; never introduce raw colours, spacing, font sizes or `z-index` literals in component CSS.
+7. **Design Tokens Are the Only Source of Style:** Consume semantic design tokens; never introduce raw colours, spacing, font sizes or `z-index` literals in component CSS.
+
+### Shared Theme System (`ui-themes`)
+
+Visual themes (`monograph-index`, `tabbed-manual`, `reading-lamp`, and future packs) are managed centrally in `/home/ta/topegithub/ui-themes/` so Hub, Readover, and future apps share the same stackable `data-theme` × `data-mode` token contract.
+
+- **When to READ:** Before any UI/CSS work, Impeccable review, or new component, read `/home/ta/topegithub/ui-themes/INDEX.md`, `/home/ta/topegithub/ui-themes/AGENTS.md`, and the active theme's `PRINCIPLES.md`.
+- **When to WRITE:** Whenever creating a new theme, fixing a contrast failure, or updating a shared theme's tokens/principles, edit `/home/ta/topegithub/ui-themes/` first, run `npm run check` (token completeness + WCAG 2.2 AA gate), then sync `dist/` into Hub (`node scripts/sync.mjs <target-dir>`). Never hand-edit vendored theme files.
+- **Boundary:** `ui-themes` owns the portable skin layer; Hub's `PRD.md` and `DESIGN.md` own Hub's layout, flows, and component anatomy.
 
 ---
 
