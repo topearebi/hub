@@ -411,6 +411,12 @@ select,
   object-fit: contain;
 }
 
+/* Keep dark monochrome third-party favicons legible on dark themes (e.g. Magic). */
+[data-mode='dark'] img.tile__icon {
+  background-color: color-mix(in oklab, var(--text-primary) 90%, var(--bg-surface));
+  border-color: color-mix(in oklab, var(--text-primary) 24%, transparent);
+}
+
 .tile__icon--fallback {
   display: inline-flex;
   align-items: center;
