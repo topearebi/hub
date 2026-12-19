@@ -18,6 +18,7 @@
       "audioProfile": "earthy",
       "assets": {
         "tokens": "themes/earthy-forest/tokens.css",
+        "font": "themes/earthy-forest/font.woff2",
         "motifs": "themes/earthy-forest/motifs.svg"
       },
       "traits": {
@@ -32,7 +33,8 @@
       "pair": "magic",
       "audioProfile": "monograph",
       "assets": {
-        "tokens": "themes/monograph/tokens.css"
+        "tokens": "themes/monograph/tokens.css",
+        "font": "themes/monograph/font.woff2"
       },
       "traits": {
         "ambientPattern": false,
@@ -47,6 +49,7 @@
       "audioProfile": "flowery",
       "assets": {
         "tokens": "themes/flowery/tokens.css",
+        "font": "themes/flowery/font.woff2",
         "motifs": "themes/flowery/motifs.svg"
       },
       "traits": {
@@ -62,6 +65,7 @@
       "audioProfile": "magic",
       "assets": {
         "tokens": "themes/magic/tokens.css",
+        "font": "themes/magic/font.woff2",
         "motifs": "themes/magic/motifs.svg"
       },
       "traits": {

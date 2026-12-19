@@ -90,3 +90,10 @@ Add a `theme.config.json` in the app root and set `data-motion-profile` on `<bod
 node scripts/validate.js
 ```
 Fix every reported `MISSING_TOKEN`, `OUT_OF_GAMUT`, `INVALID_THEME_COLOR`, or `CONTRAST_FAIL` error until `"passed": true`.
+
+## 6. Dynamic Theme Updates (Zero-Code Additions in Consuming Apps)
+When a new theme is added to `ui-themes`, running `node scripts/sync.js <app-dir>` updates `vendor/ui-themes/` and `themes.lock.json`. To avoid manual code edits in consuming apps on every sync:
+- **Dynamic Switcher UI:** Populate theme `<select>` options and Light/Dark `Auto` slot pickers from `themeEngine.getThemes()` (backed by `vendor/ui-themes/themes/manifest.json`) instead of hardcoding theme IDs in HTML.
+- **Dynamic SW Precaching:** In `sw.js` `install`, read `vendor/ui-themes/themes/manifest.json` from cache and precache every `theme.assets.tokens` entry automatically (bump `CACHE_VERSION` on deploy).
+- **Custom Favicons & Audio:** For apps with custom canvas favicons (e.g., Rally's progress ring), pass `appGlyphSvg: null` to `ThemeEngine`, read live CSS tokens via `getComputedStyle(document.documentElement)`, and repaint on `ui-theme:change`. For audio, pass `detail.active.audioProfile` from `ui-theme:change` into `ThemeAudioEngine`.
+- **Phase/State Tints:** Map app-specific states (e.g., Sprint / Short Rest / Long Rest) to semantic tokens (`--accent`, `--status-ok`, `--accent-soft`) with gamut-safe `color-mix(in oklab, ...)` rather than `in srgb` or hardcoded hex maps.
