@@ -61,19 +61,23 @@ describe('Header', () => {
     expect(header.element.classList.contains('is-wco-narrow-home')).toBe(false);
   });
 
-  it('shows or hides the color mode button via setColorModeVisible', () => {
-    const header = makeHeader({
-      onCycleVisualTheme: vi.fn(),
-      onToggleColorMode: vi.fn(),
-    });
+  it('always renders the theme controls for the shared appearance view', () => {
+    const header = makeHeader();
     const buttons = header.element.querySelectorAll<HTMLButtonElement>('.theme-switch-button');
     expect(buttons).toHaveLength(2);
-    const modeBtn = buttons[1]!;
+    expect(header.themeButton).toBe(buttons[0]);
+    expect(header.modeButton).toBe(buttons[1]);
+    expect(header.modeButton.hidden).toBe(true);
+  });
 
-    header.setColorModeVisible(false);
-    expect(modeBtn.hidden).toBe(true);
+  it('updates the visible theme and mode labels without owning ARIA state', () => {
+    const header = makeHeader();
+    header.setVisualThemeLabel('Flowery');
+    expect(header.themeButton.textContent).toBe('Flowery');
+    expect(header.themeButton.title).toContain('Flowery');
 
-    header.setColorModeVisible(true);
-    expect(modeBtn.hidden).toBe(false);
+    header.setColorModeLabel('dark');
+    expect(header.modeButton.textContent).toBe('Dark');
+    expect(header.modeButton.getAttribute('aria-pressed')).toBeNull();
   });
 });

@@ -24,10 +24,6 @@ export interface HeaderCallbacks {
   onOpenSync: () => void;
   /** Return to the launchpad (Home affordance). */
   onHome: () => void;
-  /** Cycle to the next visual theme pack. */
-  onCycleVisualTheme?: () => void;
-  /** Toggle between light and dark color modes. */
-  onToggleColorMode?: () => void;
 }
 
 export class Header {
@@ -36,8 +32,9 @@ export class Header {
 
   private readonly tasksToggle: HTMLButtonElement;
   private readonly notesToggle: HTMLButtonElement;
-  private readonly themeButton: HTMLButtonElement | null;
-  private readonly modeButton: HTMLButtonElement | null;
+  /** Appearance controls bound by the shared `mountAppearance` view. */
+  readonly themeButton: HTMLButtonElement;
+  readonly modeButton: HTMLButtonElement;
   private readonly homeButton: HTMLButtonElement;
   private readonly avatar: HTMLElement;
   private readonly profileName: HTMLElement;
@@ -86,44 +83,40 @@ export class Header {
       this.callbacks.onOpenProfile(this.profileButton),
     );
 
-    this.themeButton = this.callbacks.onCycleVisualTheme
-      ? el('button', {
-          className: 'theme-switch-button',
-          attrs: {
-            type: 'button',
-            'aria-label': t('header.switchVisualTheme'),
-            title: t('header.switchVisualTheme'),
-          },
-          text: t('header.theme'),
-        })
-      : null;
-    if (this.themeButton) {
-      this.themeButton.addEventListener('click', () => this.callbacks.onCycleVisualTheme?.());
-    }
+    // Always present; `mountAppearance` binds the click behaviour, ARIA state
+    // and the mode button's visibility from engine state.
+    this.themeButton = el('button', {
+      className: 'theme-switch-button',
+      attrs: {
+        type: 'button',
+        'aria-label': t('header.switchVisualTheme'),
+        title: t('header.switchVisualTheme'),
+      },
+      text: t('header.theme'),
+    });
 
-    this.modeButton = this.callbacks.onToggleColorMode
-      ? el('button', {
-          className: 'theme-switch-button',
-          attrs: {
-            type: 'button',
-            'aria-label': t('header.switchColorMode'),
-            title: t('header.switchColorMode'),
-          },
-          text: t('header.modeLight'),
-        })
-      : null;
-    if (this.modeButton) {
-      this.modeButton.addEventListener('click', () => this.callbacks.onToggleColorMode?.());
-    }
+    this.modeButton = el('button', {
+      className: 'theme-switch-button',
+      attrs: {
+        type: 'button',
+        'aria-label': t('header.switchColorMode'),
+        title: t('header.switchColorMode'),
+      },
+      text: t('header.modeLight'),
+    });
+    this.modeButton.hidden = true;
 
     const left = el('div', {
       className: 'system-header__left',
       children: [this.homeButton, this.statusChip.element],
     });
-    const rightChildren: HTMLElement[] = [];
-    if (this.themeButton) rightChildren.push(this.themeButton);
-    if (this.modeButton) rightChildren.push(this.modeButton);
-    rightChildren.push(this.tasksToggle, this.notesToggle, this.profileButton);
+    const rightChildren: HTMLElement[] = [
+      this.themeButton,
+      this.modeButton,
+      this.tasksToggle,
+      this.notesToggle,
+      this.profileButton,
+    ];
     const right = el('div', {
       className: 'system-header__right',
       children: rightChildren,
@@ -150,30 +143,17 @@ export class Header {
     this.statusChip.setState(state, options);
   }
 
-  /** Update the visual theme switcher button label. */
+  /** Update the visual theme switcher button's visible label. */
   setVisualThemeLabel(label: string): void {
-    if (!this.themeButton) return;
     this.themeButton.textContent = label;
-    const status = t('header.visualThemeStatus', { name: label });
-    this.themeButton.setAttribute('aria-label', status);
-    this.themeButton.title = status;
+    this.themeButton.title = t('header.visualThemeStatus', { name: label });
   }
 
-  /** Update the color mode toggle button label. */
+  /** Update the color mode toggle button's visible label. */
   setColorModeLabel(mode: 'light' | 'dark'): void {
-    if (!this.modeButton) return;
     const label = mode === 'dark' ? t('header.modeDark') : t('header.modeLight');
     this.modeButton.textContent = label;
-    this.modeButton.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
-    const status = t('header.colorModeStatus', { mode: label });
-    this.modeButton.setAttribute('aria-label', status);
-    this.modeButton.title = status;
-  }
-
-  /** Show or hide the color mode toggle button (hidden for single-mode themes). */
-  setColorModeVisible(visible: boolean): void {
-    if (!this.modeButton) return;
-    this.modeButton.hidden = !visible;
+    this.modeButton.title = t('header.colorModeStatus', { mode: label });
   }
 
   /** Reflect a drawer's open state on its toggle (G-31). */

@@ -1,87 +1,151 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-  applyVisualTheme,
-  categoryRibbonIndex,
-  DEFAULT_VISUAL_THEME,
-  nextVisualTheme,
-  normalizeVisualTheme,
-  watchSystemColorMode,
-} from '../theme';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import manifest from '../../../vendor/ui-themes/themes/manifest.json';
+import { ThemeEngine } from '../../../vendor/ui-themes/js/theme-engine.js';
+import { mountAppearance } from '../../../vendor/ui-themes/js/appearance.js';
+import { bindThemeEngine, categoryRibbonIndex, DEFAULT_VISUAL_THEME } from '../theme';
 import { DEFAULT_APP_CONFIG, SYNCABLE_COLLECTIONS } from '../../types/schemas';
 
-describe('visual theme controller', () => {
-  beforeEach(() => {
-    document.documentElement.removeAttribute('data-theme');
-    document.documentElement.removeAttribute('data-mode');
-    const meta = document.createElement('meta');
-    meta.setAttribute('name', 'theme-color');
-    meta.setAttribute('content', '#f3f2e9');
-    document.head.replaceChildren(meta);
-  });
+function stubDevice(initialDark = false) {
+  let matches = initialDark;
+  const listeners = new Set<() => void>();
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return matches;
+    },
+    media: query,
+    onchange: null,
+    addEventListener: (_event: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_event: string, listener: () => void) => listeners.delete(listener),
+    addListener: (listener: () => void) => listeners.add(listener),
+    removeListener: (listener: () => void) => listeners.delete(listener),
+    dispatchEvent: () => false,
+  }));
+  return {
+    set(next: boolean) {
+      matches = next;
+      for (const listener of listeners) listener();
+    },
+  };
+}
 
-  it('resolves the mode from the chosen theme and the wanted mode', () => {
-    const darkEarthy = applyVisualTheme('earthy-forest', 'dark');
-    expect(darkEarthy).toEqual({ theme: 'earthy-forest', mode: 'dark' });
-    expect(document.documentElement.getAttribute('data-theme')).toBe('earthy-forest');
-    expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
+async function makeEngine(): Promise<ThemeEngine> {
+  const engine = new ThemeEngine({ basePath: './vendor/ui-themes' });
+  await engine.init(manifest);
+  return engine;
+}
 
-    // magic is night-only, so a wanted light mode still shows dark.
-    const lightMagic = applyVisualTheme('magic', 'light');
-    expect(lightMagic).toEqual({ theme: 'magic', mode: 'dark' });
-    expect(document.documentElement.getAttribute('data-theme')).toBe('magic');
-    expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
-  });
+afterEach(() => {
+  localStorage.clear();
+  document.documentElement.removeAttribute('data-theme');
+  document.documentElement.removeAttribute('data-mode');
+  vi.unstubAllGlobals();
+});
 
-  it('maps legacy and manifest theme aliases cleanly', () => {
-    expect(normalizeVisualTheme('monograph-index')).toBe('monograph');
-    expect(normalizeVisualTheme('tabbed-manual')).toBe('earthy-forest');
-    expect(normalizeVisualTheme('reading-lamp')).toBe('flowery');
-    expect(normalizeVisualTheme('magic-midnight')).toBe('magic');
-  });
+describe('visual theme adapter', () => {
+  it('seeds the engine from AppConfig and resolves legacy aliases', async () => {
+    const engine = await makeEngine();
+    const binding = bindThemeEngine(engine);
 
-  it('falls back to DEFAULT_VISUAL_THEME for unknown theme ids', () => {
-    const res = applyVisualTheme('nonexistent-theme', 'light');
-    expect(res.theme).toBe(DEFAULT_VISUAL_THEME);
-    expect(document.documentElement.getAttribute('data-theme')).toBe(DEFAULT_VISUAL_THEME);
-    expect(document.documentElement.getAttribute('data-mode')).toBe('light');
-  });
-
-  it('follows the device in auto mode for a theme that has both modes', () => {
-    let matches = false;
-    const listeners: Array<() => void> = [];
-    vi.stubGlobal('matchMedia', () => ({
-      get matches() {
-        return matches;
-      },
-      addEventListener: (_event: string, fn: () => void) => {
-        listeners.push(fn);
-      },
-      removeEventListener: () => {
-        listeners.length = 0;
-      },
-    }));
-
-    applyVisualTheme('monograph', 'auto');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('monograph');
-    expect(document.documentElement.getAttribute('data-mode')).toBe('light');
-
-    const unsub = watchSystemColorMode(() => {
-      applyVisualTheme('monograph', 'auto');
+    binding.apply('monograph-index', 'dark');
+    expect(engine.getState()).toMatchObject({
+      themeId: 'monograph',
+      activeId: 'monograph',
+      mode: 'dark',
     });
-
-    matches = true;
-    for (const fn of listeners) fn();
     expect(document.documentElement.getAttribute('data-theme')).toBe('monograph');
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
-    unsub();
-    vi.unstubAllGlobals();
+
+    // A night-only theme keeps its dark mode even when day is wanted.
+    binding.apply('magic', 'light');
+    expect(engine.getState()).toMatchObject({ themeId: 'magic', activeId: 'magic', mode: 'dark' });
+
+    binding.destroy();
+    engine.destroy();
   });
 
-  it('cycles through registered ui-themes v1.0.0 themes', () => {
-    expect(nextVisualTheme('earthy-forest')).toBe('monograph');
-    expect(nextVisualTheme('monograph')).toBe('flowery');
-    expect(nextVisualTheme('flowery')).toBe('magic');
-    expect(nextVisualTheme('magic')).toBe('earthy-forest');
+  it('mirrors control and other-tab changes but not its own seeding', async () => {
+    const engine = await makeEngine();
+    const onState = vi.fn();
+    const onUserChange = vi.fn();
+    const binding = bindThemeEngine(engine, { onState, onUserChange });
+
+    binding.apply('earthy-forest', 'light');
+    expect(onState).toHaveBeenCalled();
+    expect(onUserChange).not.toHaveBeenCalled();
+
+    engine.setTheme('flowery');
+    expect(onUserChange).toHaveBeenCalledTimes(1);
+    expect(onUserChange.mock.calls[0]?.[0]).toMatchObject({ themeId: 'flowery' });
+
+    binding.destroy();
+    engine.setTheme('magic');
+    expect(onUserChange).toHaveBeenCalledTimes(1);
+    engine.destroy();
+  });
+
+  it('follows the device in auto mode and re-applies when it changes', async () => {
+    const device = stubDevice(false);
+    const engine = await makeEngine();
+    const binding = bindThemeEngine(engine);
+
+    binding.apply('monograph', 'auto');
+    expect(engine.getState()).toMatchObject({ colorMode: 'auto', mode: 'light' });
+
+    device.set(true);
+    expect(engine.getState()).toMatchObject({ colorMode: 'auto', mode: 'dark' });
+    expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
+
+    binding.destroy();
+    engine.destroy();
+  });
+
+  it('re-applies a saved choice written by another tab', async () => {
+    const engine = await makeEngine();
+    const onUserChange = vi.fn();
+    const binding = bindThemeEngine(engine, { onUserChange });
+    binding.apply('earthy-forest', 'light');
+
+    localStorage.setItem('ui-theme', 'flowery');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ui-theme', newValue: 'flowery' }));
+
+    expect(engine.getState().themeId).toBe('flowery');
+    expect(onUserChange).toHaveBeenLastCalledWith(expect.objectContaining({ themeId: 'flowery' }));
+
+    binding.destroy();
+    engine.destroy();
+  });
+
+  it('drives the standard controls through the shared appearance view', async () => {
+    const engine = await makeEngine();
+    const themeSelect = document.createElement('select');
+    const modeControl = document.createElement('select');
+    const cycleButton = document.createElement('button');
+    const modeButton = document.createElement('button');
+    const view = mountAppearance(engine, { themeSelect, modeControl, cycleButton, modeButton });
+
+    expect(themeSelect.options).toHaveLength(4);
+    expect([...modeControl.options].map((option) => option.value)).toEqual([
+      'auto',
+      'light',
+      'dark',
+    ]);
+
+    cycleButton.click();
+    expect(engine.getState().themeId).toBe('monograph');
+
+    modeButton.click();
+    expect(engine.getState().colorMode).toBe('dark');
+
+    engine.setTheme('magic');
+    expect(modeButton.hidden).toBe(true);
+
+    themeSelect.value = 'flowery';
+    themeSelect.dispatchEvent(new Event('change'));
+    expect(engine.getState().themeId).toBe('flowery');
+
+    view.destroy();
+    engine.destroy();
   });
 
   it('hashes category ids deterministically into [0, paletteSize)', () => {
@@ -93,7 +157,7 @@ describe('visual theme controller', () => {
   });
 
   it('keeps visual_theme local-only in AppConfig and out of syncable collections', () => {
-    expect(DEFAULT_APP_CONFIG.visual_theme).toBe('earthy-forest');
+    expect(DEFAULT_APP_CONFIG.visual_theme).toBe(DEFAULT_VISUAL_THEME);
     expect(SYNCABLE_COLLECTIONS).not.toContain('config');
     expect(SYNCABLE_COLLECTIONS).not.toContain('visual_theme');
   });

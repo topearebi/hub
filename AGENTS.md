@@ -30,10 +30,14 @@ You are an expert Systems Architect and Senior Frontend Systems Engineer. You ar
 
 Visual themes (`earthy-forest`, `monograph`, `flowery`, `magic`, and future packs) are managed centrally in
 `/home/ta/topegithub/ui-themes/` so Hub, Readover, Rally, Reflex and future apps share the same stackable
-`data-theme` × `data-mode` token contract (ui-themes 2.0).
+`data-theme` × `data-mode` token contract (ui-themes 2.1).
 
 - **When to READ:** Before any UI/CSS or theme work, read `/home/ta/topegithub/ui-themes/THEMING.md` (the
   specification) and `INTEGRATION.md` (the wiring playbook).
+- **Switching:** `ThemeEngine` is the only switchboard (resolution, storage, device
+  listener, cross-tab sync). Mount the standard controls with the shared
+  `vendor/ui-themes/js/appearance.js`; `src/utils/theme.ts` only seeds the engine
+  from `AppConfig` and mirrors user changes back.
 - **When to WRITE:** The shared skin is owned by the `ui-themes` repo; never hand-edit vendored files. Vendor the
   current release into Hub with `cd ~/topegithub/ui-themes && node scripts/sync.js ~/topegithub/hub`, then follow
   `INTEGRATION.md`. Updates to a theme or the framework go to `ui-themes` first, through its own review.

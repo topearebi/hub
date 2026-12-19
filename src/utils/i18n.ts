@@ -436,7 +436,6 @@ export const MESSAGES: Record<string, string> = {
   'settings.disableLockTitle': 'Disable app lock?',
   'settings.disableLockBody':
     'Hub will open without biometric or screen-lock verification on this device.',
-  'settings.saveGeneral': 'Save general',
   'settings.searchEngines': 'Search engines',
   'settings.searchEnginesHelp': 'Manage providers available in the Omnibar. Default: {default}.',
   'settings.manageEngines': 'Manage search engines',
@@ -476,7 +475,6 @@ export const MESSAGES: Record<string, string> = {
   'settings.storagePersistent': 'Storage is persistent — your browser will not clear Hub’s data.',
   'settings.storageNotPersistent':
     'Storage is not yet persistent. Your browser may clear Hub’s data when space is low.',
-  'settings.generalSaved': 'General settings saved.',
   'settings.syncSaved': 'Sync settings saved.',
   'settings.notificationsSaved': 'Notification settings saved.',
   'settings.advancedSaved': 'Advanced settings saved.',

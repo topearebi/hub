@@ -13,7 +13,6 @@
 
 import { btn, el, field, iconBtn, svg, ICON_CHEVRON, ICON_CLOSE } from '../utils/dom';
 import { confirmDialog, Dialog } from '../utils/dialog';
-import { VISUAL_THEMES, normalizeVisualTheme } from '../utils/theme';
 import { showToast } from './toast';
 import { t } from '../utils/i18n';
 import { formatBytes } from '../core/pwa';
@@ -79,8 +78,9 @@ export class SettingsModal {
   private readonly gamepadEnabled: HTMLInputElement;
   private readonly lockEnabled: HTMLInputElement;
   private readonly lockButton: HTMLButtonElement;
-  private readonly themeSelect: HTMLSelectElement;
-  private readonly visualThemeSelect: HTMLSelectElement;
+  /** Appearance controls; the shared view fills and binds them. */
+  readonly themeSelect: HTMLSelectElement;
+  readonly visualThemeSelect: HTMLSelectElement;
   private readonly tokenStatus: HTMLElement;
   private readonly storageStatus: HTMLElement;
   private readonly quotaStatus: HTMLElement;
@@ -149,21 +149,8 @@ export class SettingsModal {
       onClick: () => void this.handleLockToggle(),
     });
 
-    this.themeSelect = el('select', {
-      className: 'settings-select',
-      children: (['auto', 'light', 'dark'] as const).map((value) =>
-        el('option', { text: t(`theme.${value}`), attrs: { value } }),
-      ),
-    });
-    this.themeSelect.addEventListener('change', () => void this.handleSaveGeneral());
-
-    this.visualThemeSelect = el('select', {
-      className: 'settings-select',
-      children: VISUAL_THEMES.map((item) =>
-        el('option', { text: item.label, attrs: { value: item.id } }),
-      ),
-    });
-    this.visualThemeSelect.addEventListener('change', () => void this.handleSaveGeneral());
+    this.themeSelect = el('select', { className: 'settings-select' });
+    this.visualThemeSelect = el('select', { className: 'settings-select' });
 
     this.tokenStatus = el('div', { className: 'settings-token-status' });
     this.storageStatus = el('p', { className: 'settings-status' });
@@ -384,8 +371,6 @@ export class SettingsModal {
       ? t('settings.disableLock')
       : t('settings.registerLock');
     this.lockButton.classList.toggle('button--danger', config.app_lock_enabled);
-    this.themeSelect.value = config.theme;
-    this.visualThemeSelect.value = normalizeVisualTheme(config.visual_theme);
     this.statusEl.textContent = '';
     this.statusEl.removeAttribute('data-tone');
 
@@ -474,16 +459,6 @@ export class SettingsModal {
       this.setStatus(t('settings.saveFailed'), 'error');
       showToast(t('settings.saveFailed'), { variant: 'error' });
     }
-  }
-
-  private async handleSaveGeneral(): Promise<void> {
-    await this.savePatch(
-      {
-        theme: this.themeSelect.value as AppConfig['theme'],
-        visual_theme: normalizeVisualTheme(this.visualThemeSelect.value),
-      },
-      t('settings.generalSaved'),
-    );
   }
 
   private async handleSaveSync(): Promise<void> {

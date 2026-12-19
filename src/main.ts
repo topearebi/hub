@@ -64,13 +64,11 @@ import {
   resolveInitialLock,
   verifyAppLock,
 } from './core/lock';
-import {
-  applyVisualTheme,
-  getVisualThemeMeta,
-  nextVisualTheme,
-  watchSystemColorMode,
-} from './utils/theme';
+import { bindThemeEngine, getThemeEngine } from './utils/theme';
+import type { ThemeState } from './utils/theme';
+import { mountAppearance } from '../vendor/ui-themes/js/appearance.js';
 import type {
+  AppConfig,
   HubStoragePayload,
   BookmarkItem,
   CategoryItem,
@@ -404,6 +402,20 @@ async function bootstrap(): Promise<void> {
   }
   root.replaceChildren();
 
+  /* ---- Shared appearance engine (ui-themes 2.1) ---- */
+  // The engine owns resolution, the device listener, the storage keys and the
+  // cross-tab sync. Hub seeds it from AppConfig and mirrors user changes back.
+  const themeEngine = await getThemeEngine();
+  const appearanceLabels = {
+    theme: t('settings.visualTheme'),
+    mode: t('settings.theme'),
+    modeAuto: t('theme.auto'),
+    modeLight: t('theme.light'),
+    modeDark: t('theme.dark'),
+    cycle: t('header.switchVisualTheme'),
+    toggleMode: t('header.switchColorMode'),
+  };
+
   /* ---- Encrypted token vault (SCHEMAS.md §3.5) ---- */
   // Decrypt the stored GitHub token into memory, migrating legacy plaintext in
   // place. The ciphertext envelope is what lives in `github_pat`.
@@ -448,31 +460,6 @@ async function bootstrap(): Promise<void> {
     onToggleNotes: () => setOpen('notes', !openState.notes),
     onOpenProfile: (anchor) => profilePopover.toggle(anchor),
     onOpenSync: () => openSettings(),
-    onCycleVisualTheme: () => {
-      const next = nextVisualTheme(store.appConfig.visual_theme);
-      void store.updateConfig({ visual_theme: next }).then(() => {
-        applyTheme(store.activeProfile?.theme ?? store.appConfig.theme);
-      });
-    },
-    onToggleColorMode: () => {
-      if (!getVisualThemeMeta(store.appConfig.visual_theme).supportsModeToggle) return;
-      const currentMode = document.documentElement.getAttribute('data-mode');
-      const nextMode: 'light' | 'dark' = currentMode === 'dark' ? 'light' : 'dark';
-      const activeProfile = store.activeProfile;
-      const updates: Promise<unknown>[] = [store.updateConfig({ theme: nextMode })];
-      if (activeProfile && activeProfile.theme !== undefined && activeProfile.theme !== nextMode) {
-        updates.push(
-          store.upsertProfile({
-            ...activeProfile,
-            theme: nextMode,
-            updated_at: Date.now(),
-          }),
-        );
-      }
-      void Promise.all(updates).then(() => {
-        applyTheme(nextMode);
-      });
-    },
     onHome: () => {
       setView('bookmarks');
       const isBase =
@@ -487,6 +474,20 @@ async function bootstrap(): Promise<void> {
     },
   });
   bindWindowControlsOverlay(header);
+
+  // Appearance controls are the shared view: cycle, day/night, ARIA state and
+  // the mode button's visibility all come from engine state.
+  mountAppearance(themeEngine, {
+    cycleButton: header.themeButton,
+    modeButton: header.modeButton,
+    labels: appearanceLabels,
+  });
+
+  const themeBinding = bindThemeEngine(themeEngine, {
+    onState: updateThemeLabels,
+    onUserChange: mirrorThemeState,
+  });
+  applyTheme();
 
   /* ---- Centered brand + launchpad ---- */
   const brand = new Brand();
@@ -940,6 +941,13 @@ async function bootstrap(): Promise<void> {
         },
       });
       document.body.appendChild(settings.element);
+      if (settings) {
+        mountAppearance(themeEngine, {
+          themeSelect: settings.visualThemeSelect,
+          modeControl: settings.themeSelect,
+          labels: appearanceLabels,
+        });
+      }
       return settings;
     }));
   function openSettings(importFile = false): void {
@@ -1165,18 +1173,29 @@ async function bootstrap(): Promise<void> {
   }
 
   /* ---- Profile / theme helpers ---- */
-  function applyTheme(theme: 'auto' | 'light' | 'dark'): void {
-    const applied = applyVisualTheme(store.appConfig.visual_theme, theme);
-    const meta = getVisualThemeMeta(applied.theme);
-    header.setVisualThemeLabel(meta.label);
-    header.setColorModeLabel(applied.mode);
-    header.setColorModeVisible(meta.supportsModeToggle);
+  function updateThemeLabels(state: ThemeState): void {
+    header.setVisualThemeLabel(state.theme.name);
+    header.setColorModeLabel(state.mode);
   }
 
-  watchSystemColorMode(() => {
-    const pref = store.activeProfile?.theme ?? store.appConfig.theme;
-    if (pref === 'auto') applyTheme('auto');
-  });
+  /** Mirror a control or another tab into AppConfig (and a profile override). */
+  function mirrorThemeState(state: ThemeState): void {
+    const patch: Partial<AppConfig> = {};
+    if (store.appConfig.visual_theme !== state.themeId) patch.visual_theme = state.themeId;
+    if (store.appConfig.theme !== state.colorMode) patch.theme = state.colorMode;
+    if (Object.keys(patch).length > 0) void store.updateConfig(patch);
+
+    const profile = store.activeProfile;
+    if (profile && profile.theme !== undefined && profile.theme !== state.colorMode) {
+      void store.upsertProfile({ ...profile, theme: state.colorMode, updated_at: Date.now() });
+    }
+  }
+
+  /** Seed the engine from AppConfig; the active profile's mode wins. */
+  function applyTheme(): void {
+    const profile = store.activeProfile;
+    themeBinding.apply(store.appConfig.visual_theme, profile?.theme ?? store.appConfig.theme);
+  }
 
   /** Apply the active profile's branding, theme, and engine to the UI. */
   function applyProfile(): void {
@@ -1184,7 +1203,7 @@ async function bootstrap(): Promise<void> {
     brand.render(profile);
     header.renderProfile(profile);
     omnibar.renderEngine();
-    applyTheme(profile?.theme ?? store.appConfig.theme);
+    applyTheme();
   }
 
   async function switchProfile(id: string): Promise<void> {
