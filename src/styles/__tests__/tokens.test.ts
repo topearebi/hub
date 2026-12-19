@@ -12,19 +12,21 @@ const HUB_TOKENS_CSS = readFileSync(join(HERE, '..', 'tokens.css'), 'utf8').repl
   '',
 );
 
-describe('tokens.css ui-themes v1.0.0 contract', () => {
-  it('vendors all 4 ui-themes packs with color-scheme declarations', () => {
-    const expected: Array<[string, 'light' | 'dark']> = [
-      ['earthy-forest', 'light'],
-      ['monograph', 'light'],
-      ['flowery', 'light'],
-      ['magic', 'dark'],
+describe('tokens.css ui-themes 2.0 contract', () => {
+  it('vendors all 4 ui-themes packs with their mode blocks', () => {
+    const expected: Array<[string, Array<'light' | 'dark'>]> = [
+      ['earthy-forest', ['light', 'dark']],
+      ['monograph', ['light', 'dark']],
+      ['flowery', ['light', 'dark']],
+      ['magic', ['dark']],
     ];
 
-    for (const [id, scheme] of expected) {
+    for (const [id, schemes] of expected) {
       const css = readFileSync(join(VENDOR_DIR, 'themes', id, 'tokens.css'), 'utf8');
       expect(css).toContain(`[data-theme="${id}"]`);
-      expect(css).toContain(`color-scheme: ${scheme};`);
+      for (const scheme of schemes) {
+        expect(css).toContain(`color-scheme: ${scheme};`);
+      }
       expect(css).toContain('--theme-color:');
       expect(css).toContain('--bg-canvas:');
       expect(css).toContain('--accent-ink:');

@@ -1,43 +1,18 @@
-// js/audio-engine.js — ui-themes v1.0.0 Procedural Web Audio Synthesizer
+// js/audio-engine.js — ui-themes Procedural Web Audio Synthesizer
 // Zero binary assets; scheduled directly on Web Audio's render quantum.
-
-const CUE_ALIASES = {
-  ok: 'success',
-  err: 'error',
-  done: 'complete',
-};
-
-const PROFILES = {
-  earthy: {
-    tap:      { type: 'marimba', f: 392.0, decay: 0.08, gain: 0.12, clickHz: 1600 },
-    success:  { type: 'marimba', notes: [523.25, 659.25], step: 0.07, decay: 0.18, gain: 0.14, clickHz: 1500 },
-    error:    { type: 'marimba', f: 246.94, fEnd: 196.0, decay: 0.16, gain: 0.14, clickHz: 900 },
-    complete: { type: 'marimba', notes: [392.0, 493.88, 587.33, 783.99], step: 0.09, decay: 0.28, gain: 0.16, clickHz: 1400 },
-  },
-  monograph: {
-    tap:      { type: 'click', noiseHz: 2800, q: 2.2, bodyHz: 190, decay: 0.032, gain: 0.18 },
-    success:  { type: 'click', noiseHz: 3400, q: 2.5, bodyHz: 420, decay: 0.045, gain: 0.16, bellHz: 1760 },
-    error:    { type: 'click', noiseHz: 950,  q: 1.5, bodyHz: 120, decay: 0.060, gain: 0.18 },
-    complete: { type: 'bell',  f: 1975.5, ratios: [1, 2.76], decay: 0.55, gain: 0.14 },
-  },
-  flowery: {
-    tap:      { type: 'bell', f: 880.0, ratios: [1, 2.0], decay: 0.09, gain: 0.09 },
-    success:  { type: 'bell', notes: [659.25, 987.77], step: 0.06, ratios: [1, 2.0, 3.0], decay: 0.22, gain: 0.10 },
-    error:    { type: 'bell', notes: [440.0, 392.0], step: 0.07, ratios: [1, 1.5], decay: 0.16, gain: 0.10 },
-    complete: { type: 'bell', notes: [523.25, 659.25, 783.99, 1046.5], step: 0.08, ratios: [1, 2.0], decay: 0.42, gain: 0.11 },
-  },
-  magic: {
-    tap:      { type: 'bell', f: 528.0, ratios: [1, 2.41], decay: 0.14, gain: 0.10 },
-    success:  { type: 'bell', notes: [432.0, 648.0], step: 0.08, ratios: [1, 2.41, 3.98], decay: 0.35, gain: 0.11 },
-    error:    { type: 'bell', notes: [288.0, 256.0], step: 0.09, ratios: [1, 1.85], decay: 0.22, gain: 0.11 },
-    complete: { type: 'bell', notes: [324.0, 432.0, 648.0, 864.0], step: 0.11, ratios: [1, 2.41, 3.98], decay: 0.75, gain: 0.12 },
-  },
-};
 
 export class ThemeAudioEngine {
   #ctx = null;
   #noiseBuf = null;
   #muted = false;
+  #sounds;
+  #fallback;
+
+  /** @param {object} manifest themes/manifest.json, which carries every theme's cues. */
+  constructor(manifest) {
+    this.#sounds = new Map(manifest.themes.map((t) => [t.id, t.sound]));
+    this.#fallback = manifest.defaultSound;
+  }
 
   setMuted(muted) {
     this.#muted = Boolean(muted);
@@ -76,16 +51,15 @@ export class ThemeAudioEngine {
     return true;
   }
 
-  play(profileId, cueName) {
+  play(themeId, cueName) {
     if (this.#muted || !this.#ctx) return;
 
     if (this.#ctx.state === 'suspended' || this.#ctx.state === 'interrupted') {
-      this.#ctx.resume().then(() => this.play(profileId, cueName)).catch(() => {});
+      this.#ctx.resume().then(() => this.play(themeId, cueName)).catch(() => {});
       return;
     }
 
-    const canonicalCue = CUE_ALIASES[cueName] || cueName;
-    const spec = PROFILES[profileId]?.[canonicalCue];
+    const spec = (this.#sounds.get(themeId) ?? this.#fallback)[cueName];
     if (!spec) return;
 
     const t0 = this.#ctx.currentTime + 0.002;

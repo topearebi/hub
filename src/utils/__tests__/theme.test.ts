@@ -19,14 +19,15 @@ describe('visual theme controller', () => {
     document.head.replaceChildren(meta);
   });
 
-  it('keeps the selected single-mode theme instead of swapping to its pair when mode differs', () => {
-    const lightOnDark = applyVisualTheme('earthy-forest', 'dark');
-    expect(lightOnDark).toEqual({ theme: 'earthy-forest', mode: 'light' });
+  it('resolves the mode from the chosen theme and the wanted mode', () => {
+    const darkEarthy = applyVisualTheme('earthy-forest', 'dark');
+    expect(darkEarthy).toEqual({ theme: 'earthy-forest', mode: 'dark' });
     expect(document.documentElement.getAttribute('data-theme')).toBe('earthy-forest');
-    expect(document.documentElement.getAttribute('data-mode')).toBe('light');
+    expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
 
-    const darkOnLight = applyVisualTheme('magic', 'light');
-    expect(darkOnLight).toEqual({ theme: 'magic', mode: 'dark' });
+    // magic is night-only, so a wanted light mode still shows dark.
+    const lightMagic = applyVisualTheme('magic', 'light');
+    expect(lightMagic).toEqual({ theme: 'magic', mode: 'dark' });
     expect(document.documentElement.getAttribute('data-theme')).toBe('magic');
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
   });
@@ -45,7 +46,7 @@ describe('visual theme controller', () => {
     expect(document.documentElement.getAttribute('data-mode')).toBe('light');
   });
 
-  it('keeps the selected single-mode theme when matchMedia changes in auto mode', () => {
+  it('follows the device in auto mode for a theme that has both modes', () => {
     let matches = false;
     const listeners: Array<() => void> = [];
     vi.stubGlobal('matchMedia', () => ({
@@ -71,7 +72,7 @@ describe('visual theme controller', () => {
     matches = true;
     for (const fn of listeners) fn();
     expect(document.documentElement.getAttribute('data-theme')).toBe('monograph');
-    expect(document.documentElement.getAttribute('data-mode')).toBe('light');
+    expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
     unsub();
     vi.unstubAllGlobals();
   });

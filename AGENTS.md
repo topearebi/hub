@@ -28,11 +28,17 @@ You are an expert Systems Architect and Senior Frontend Systems Engineer. You ar
 
 ### Shared Theme System (`ui-themes`)
 
-Visual themes (`monograph-index`, `tabbed-manual`, `reading-lamp`, and future packs) are managed centrally in `/home/ta/topegithub/ui-themes/` so Hub, Readover, and future apps share the same stackable `data-theme` × `data-mode` token contract.
+Visual themes (`earthy-forest`, `monograph`, `flowery`, `magic`, and future packs) are managed centrally in
+`/home/ta/topegithub/ui-themes/` so Hub, Readover, Rally, Reflex and future apps share the same stackable
+`data-theme` × `data-mode` token contract (ui-themes 2.0).
 
-- **When to READ:** Before any UI/CSS work, Impeccable review, or new component, read `/home/ta/topegithub/ui-themes/INDEX.md`, `/home/ta/topegithub/ui-themes/AGENTS.md`, and the active theme's `PRINCIPLES.md`.
-- **When to WRITE:** Whenever creating a new theme, fixing a contrast failure, or updating a shared theme's tokens/principles, edit `/home/ta/topegithub/ui-themes/` first, run `npm run check` (token completeness + WCAG 2.2 AA gate), then sync `dist/` into Hub (`node scripts/sync.mjs <target-dir>`). Never hand-edit vendored theme files.
-- **Boundary:** `ui-themes` owns the portable skin layer; Hub's `PRD.md` and `DESIGN.md` own Hub's layout, flows, and component anatomy.
+- **When to READ:** Before any UI/CSS or theme work, read `/home/ta/topegithub/ui-themes/THEMING.md` (the
+  specification) and `INTEGRATION.md` (the wiring playbook).
+- **When to WRITE:** The shared skin is owned by the `ui-themes` repo; never hand-edit vendored files. Vendor the
+  current release into Hub with `cd ~/topegithub/ui-themes && node scripts/sync.js ~/topegithub/hub`, then follow
+  `INTEGRATION.md`. Updates to a theme or the framework go to `ui-themes` first, through its own review.
+- **Boundary:** `ui-themes` owns the portable skin layer; Hub's `PRD.md` and `DESIGN.md` own Hub's layout, flows,
+  and component anatomy.
 
 ---
 

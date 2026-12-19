@@ -1,8 +1,12 @@
 /**
  * Hub visual-theme controller
  * ---------------------------
- * Delegates runtime stylesheet loading, chrome sync (`theme-color`, `#ui-favicon`),
- * and theme registry resolution to `vendor/ui-themes/js/theme-engine.js`.
+ * Delegates theme resolution, chrome sync (`theme-color`, `#ui-favicon`) and the
+ * saved-choice rules to `vendor/ui-themes/js/theme-engine.js` (ui-themes 2.0).
+ *
+ * Hub keeps its own source of truth in `AppConfig` (`visual_theme` + `theme`);
+ * this module mirrors those onto the engine and onto the `ui-theme` /
+ * `ui-color-mode` localStorage keys the pre-paint `theme-init.js` reads.
  */
 
 import manifest from '../../vendor/ui-themes/themes/manifest.json';
@@ -15,8 +19,7 @@ export interface VisualThemeMeta {
   readonly id: string;
   readonly label: string;
   readonly name: string;
-  readonly mode: ResolvedColorMode;
-  readonly pair: string;
+  readonly modes: readonly ResolvedColorMode[];
   readonly supportsModeToggle: boolean;
 }
 
@@ -37,20 +40,19 @@ const HUB_GLYPH_SVG =
   '<rect x="228" y="124" width="56" height="56" rx="12"/>' +
   '</g></svg>';
 
-export const DEFAULT_VISUAL_THEME: string = manifest.defaultLight || 'earthy-forest';
-export const DEFAULT_DARK_THEME: string = manifest.defaultDark || 'magic';
+export const DEFAULT_VISUAL_THEME: string = manifest.defaultTheme || 'earthy-forest';
 
 export const VISUAL_THEMES: readonly VisualThemeMeta[] = Object.freeze(
-  manifest.themes.map((t) =>
-    Object.freeze({
+  manifest.themes.map((t) => {
+    const modes = (t.modes ?? ['light']) as readonly ResolvedColorMode[];
+    return Object.freeze({
       id: t.id,
       label: t.name,
       name: t.name,
-      mode: t.mode === 'dark' ? 'dark' : 'light',
-      pair: t.pair,
-      supportsModeToggle: false,
-    }),
-  ),
+      modes,
+      supportsModeToggle: modes.length > 1,
+    });
+  }),
 );
 
 let enginePromise: Promise<ThemeEngine> | null = null;
@@ -59,7 +61,6 @@ function getThemeEngine(): Promise<ThemeEngine> {
   if (enginePromise) return enginePromise;
   const engine = new ThemeEngine({
     basePath: './vendor/ui-themes',
-    defaultTheme: DEFAULT_VISUAL_THEME,
     appGlyphSvg: HUB_GLYPH_SVG,
   });
   const pending = engine.init(manifest).then(() => engine);
@@ -96,27 +97,36 @@ export function resolveColorMode(pref: ColorModePreference = 'auto'): ResolvedCo
   return 'light';
 }
 
+/** The mode a theme shows for a wanted mode: its own when it has one, else its first. */
+function modeForTheme(meta: VisualThemeMeta, wanted: ResolvedColorMode): ResolvedColorMode {
+  return meta.modes.includes(wanted) ? wanted : (meta.modes[0] ?? 'light');
+}
+
 export function applyVisualTheme(
   visualTheme: unknown,
   modePref: ColorModePreference = 'auto',
 ): { theme: string; mode: ResolvedColorMode } {
-  void modePref;
   const normalized = normalizeVisualTheme(visualTheme);
   const activeMeta = getVisualThemeMeta(normalized);
+  const mode = modeForTheme(activeMeta, resolveColorMode(modePref));
 
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', activeMeta.id);
-    document.documentElement.setAttribute('data-mode', activeMeta.mode);
-    void getThemeEngine().then((engine) => engine.setTheme(activeMeta.id));
+    document.documentElement.setAttribute('data-mode', mode);
+    void getThemeEngine().then((engine) => {
+      engine.setTheme(activeMeta.id);
+      engine.setColorMode(modePref);
+    });
   }
 
   try {
     localStorage.setItem('ui-theme', activeMeta.id);
+    localStorage.setItem('ui-color-mode', modePref);
   } catch {
     // Ignore storage errors in restricted contexts
   }
 
-  return { theme: activeMeta.id, mode: activeMeta.mode };
+  return { theme: activeMeta.id, mode };
 }
 
 export function watchSystemColorMode(onChange: (mode: ResolvedColorMode) => void): () => void {

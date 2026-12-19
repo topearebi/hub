@@ -4,7 +4,7 @@
    ui-themes rules safely below Tailwind CSS v4 @layer utilities.
    ========================================================================== */
 
-@layer ui-themes.contract, ui-themes.theme, ui-themes.compat, ui-themes.motion;
+@layer ui-themes.contract, ui-themes.theme, ui-themes.compat, ui-themes.motion, ui-themes.modes;
 
 @layer ui-themes.contract {
   :root {
@@ -45,7 +45,7 @@
     /* Primary CTA fill, active spotlight, and links. Floor >=4.5:1 on --bg-canvas. */
     --accent: oklch(48.0% 0.180 260);
     /* Hover/pressed state for --accent fills. */
-    --accent-hover: oklch(42.0% 0.180 260);
+    --accent-hover: oklch(42.0% 0.160 260);
     /* Soft tinted wash for selected rows, active pills, and subtle badges. */
     --accent-soft: oklch(92.0% 0.030 260);
     /* Guaranteed-contrast foreground text/icon on --accent. Never hardcode white. */
@@ -53,7 +53,7 @@
 
     /* --- Feedback (6, paired fill + foreground ink) --- */
     /* Positive state fill (Reflex correct, task done). Always pair with icon/text. */
-    --status-ok: oklch(46.0% 0.130 150);
+    --status-ok: oklch(46.0% 0.120 150);
     /* Foreground text/icon on --status-ok. Floor >=4.5:1 AA, APCA |Lc| >= 60. */
     --status-ok-ink: oklch(98.5% 0.004 150);
 
@@ -96,14 +96,54 @@
     --motion-scalar: 1;
     /* Spatial displacement multiplier (0 under reduced motion; degrades, not deletes). */
     --motion-distance: 1;
+  }
 
-    /* ======================================================================
-       Tier 2 Opt-In Module Fallbacks (safe defaults when a theme omits them)
-       ====================================================================== */
+  /* Derived defaults and stand-ins. Declared on every themed element, not only the root,
+     so that a themed section works them out from its own theme. */
+  :where(:root, [data-theme]) {
+    /* Stand-ins until a theme reviewed for 2.0 decides these */
+    --status-info: var(--text-secondary);
+    --status-info-ink: var(--bg-canvas);
+    --category-1: var(--text-primary);
+    --category-2: var(--text-primary);
+    --category-3: var(--text-primary);
+    --category-4: var(--text-primary);
+    --category-5: var(--text-primary);
+    --category-6: var(--text-primary);
+    --category-ink: var(--bg-canvas);
+
+    /* Optional: a theme may replace any of these */
+    --state-hover: color-mix(in oklab, var(--text-primary) 6%, transparent);
+    --state-pressed: color-mix(in oklab, var(--text-primary) 12%, transparent);
+    --bg-scrim: color-mix(in oklab, var(--text-primary) 42%, transparent);
+    --shadow-1: 0 1px 2px color-mix(in oklab, var(--text-primary) 8%, transparent);
+    --radius-xs: calc(var(--radius-sm) * 0.65);
+    --disabled-bg: var(--bg-sunken);
+    --disabled-ink: color-mix(in oklab, var(--text-muted) 65%, transparent);
+    --selection-bg: var(--accent-soft);
+    --selection-ink: var(--text-primary);
+    --link: var(--accent);
+    --link-visited: color-mix(in oklab, var(--accent) 60%, var(--text-primary));
+    /* Status-as-text: a readable, status-tinted colour for labels, links and icons.
+       Derived from each status and the theme's own ink, so it works in both modes. */
+    --status-ok-text: color-mix(in oklab, var(--status-ok) 40%, var(--text-primary));
+    --status-err-text: color-mix(in oklab, var(--status-err) 40%, var(--text-primary));
+    --status-warn-text: color-mix(in oklab, var(--status-warn) 40%, var(--text-primary));
+    --status-info-text: color-mix(in oklab, var(--status-info) 40%, var(--text-primary));
+    --highlight-bg: color-mix(in oklab, var(--status-warn) 32%, var(--bg-surface));
     --font-reading: Georgia, Charter, "Times New Roman", var(--font-cjk-serif, serif);
     --reading-line-height: 1.72;
-    --highlight-bg: color-mix(in oklab, var(--status-warn) 32%, var(--bg-surface));
     --bg-pattern: none;
+  }
+
+  [data-mode="dark"] {
+    --bg-scrim: oklch(8% 0.02 282 / 0.6);
+    --shadow-1: 0 1px 2px oklch(8% 0.02 282 / 0.4);
+    /* Dark status-text leans lighter, since a dark status fill must lighten to read on a dark canvas. */
+    --status-ok-text: color-mix(in oklab, var(--status-ok) 30%, var(--text-primary));
+    --status-err-text: color-mix(in oklab, var(--status-err) 30%, var(--text-primary));
+    --status-warn-text: color-mix(in oklab, var(--status-warn) 30%, var(--text-primary));
+    --status-info-text: color-mix(in oklab, var(--status-info) 30%, var(--text-primary));
   }
 }
 

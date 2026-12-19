@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Hub — multi-theme token contrast verifier (`ui-themes` v1.0.0).
+ * Hub — multi-theme token contrast verifier (`ui-themes` 2.0).
  *
  * Parses every theme registered in `vendor/ui-themes/themes/manifest.json`,
  * converts OKLCH tokens to sRGB, and verifies WCAG 2.2 contrast floors:

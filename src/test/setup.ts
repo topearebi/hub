@@ -15,3 +15,22 @@ if (typeof HTMLCanvasElement !== 'undefined') {
   HTMLCanvasElement.prototype.getContext = (() =>
     null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 }
+
+/**
+ * jsdom does not implement `window.matchMedia`. The vendored `ui-themes` engine
+ * calls it to follow the device colour scheme, so install a no-op default;
+ * tests can still `vi.stubGlobal('matchMedia', ...)` to override it.
+ */
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+  window.matchMedia = ((query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as unknown) as typeof window.matchMedia;
+}

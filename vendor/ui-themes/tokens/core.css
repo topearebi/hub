@@ -2,7 +2,7 @@
    ui-themes v1.0.0 — Theme-Agnostic Core Utilities & Motion Budgets
    ========================================================================== */
 
-@layer ui-themes.contract, ui-themes.theme, ui-themes.compat, ui-themes.motion;
+@layer ui-themes.contract, ui-themes.theme, ui-themes.compat, ui-themes.motion, ui-themes.modes;
 
 @layer ui-themes.contract {
   :root {
@@ -25,10 +25,33 @@
     --space-4: 1rem;
     --space-6: 1.5rem;
     --space-8: 2rem;
+
+    /* Type sizes and the pill radius are the same in every theme */
+    --font-size-2xs: 0.6875rem;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.375rem;
+    --font-size-2xl: 1.75rem;
+    --radius-pill: 9999px;
   }
 
-  /* Baseline canvas binding */
-  html {
+  /* Baseline reset; :where() keeps specificity at zero so any app rule wins */
+  :where(*, *::before, *::after) {
+    box-sizing: border-box;
+  }
+
+  :where(body) {
+    margin: 0;
+  }
+
+  :where(a:link) { color: var(--link); }
+  :where(a:visited) { color: var(--link-visited); }
+  ::selection { background: var(--selection-bg); color: var(--selection-ink); }
+
+  /* Canvas binding for the page and for themed sections */
+  :where(html, [data-theme]) {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-ui);
@@ -66,6 +89,12 @@
     --motion-distance: 0;
   }
 
+  /* A theme sets both multipliers to 1; inside a profile, a themed section keeps the app's values. */
+  [data-motion-profile] [data-theme] {
+    --motion-scalar: inherit;
+    --motion-distance: inherit;
+  }
+
   /* --- "Degrade, Not Delete" Reduced Motion --- */
   [data-motion="reduced"],
   [data-motion="reduced"] [data-motion-profile],
@@ -99,5 +128,71 @@
     --motion-time: calc(var(--motion-duration) * var(--motion-scalar));
     --motion-shift-sm: calc(4px * var(--motion-distance));
     --motion-shift-md: calc(12px * var(--motion-distance));
+  }
+}
+
+/* High contrast, forced colours and print are handled here once, above every theme. */
+@layer ui-themes.modes {
+  @media (prefers-contrast: more) {
+    :root, [data-theme] {
+      --text-secondary: var(--text-primary);
+      --text-muted: var(--text-primary);
+      --border-subtle: var(--border-strong);
+      --bg-pattern: none;
+    }
+
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline-width: 3px; }
+  }
+
+  @media (forced-colors: active) {
+    :root, [data-theme] { --bg-pattern: none; }
+
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline-color: Highlight; }
+  }
+
+  @media print {
+    /* Browsers drop backgrounds from print, which would leave the white ink on fills invisible. */
+    :root, [data-theme], [data-theme] * {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    :root, [data-theme] {
+      color-scheme: light;
+      --bg-sunken: #fff;
+      --bg-canvas: #fff;
+      --bg-surface: #fff;
+      --bg-elevated: #fff;
+      --text-primary: #000;
+      --text-secondary: #000;
+      --text-muted: #333;
+      --border-strong: #333;
+      --border-subtle: #999;
+      --accent: #000;
+      --link: #000;
+      --link-visited: #000;
+      --status-ok: #000;
+      --status-err: #000;
+      --status-warn: #000;
+      --status-info: #000;
+      --category-1: #000;
+      --category-2: #000;
+      --category-3: #000;
+      --category-4: #000;
+      --category-5: #000;
+      --category-6: #000;
+      --accent-ink: #fff;
+      --status-ok-ink: #fff;
+      --status-err-ink: #fff;
+      --status-warn-ink: #fff;
+      --status-info-ink: #fff;
+      --category-ink: #fff;
+      --accent-soft: #eee;
+      --highlight-bg: #eee;
+      --bg-scrim: transparent;
+      --bg-pattern: none;
+      --shadow-1: none;
+      --shadow-elevated: none;
+    }
   }
 }

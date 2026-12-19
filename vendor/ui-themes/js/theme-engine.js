@@ -1,111 +1,83 @@
-// js/theme-engine.js — ui-themes v1.0.0 Runtime Engine (zero dependencies)
+// js/theme-engine.js — ui-themes runtime engine (zero dependencies)
 
-const STORAGE_KEYS = {
-  mode: 'ui-theme',            // Theme ID or "auto"
-  lightSlot: 'ui-theme-light', // User's preferred light theme for OS Auto
-  darkSlot: 'ui-theme-dark',   // User's preferred dark theme for OS Auto
-};
+import { resolve, STORAGE_KEYS } from './resolve.js';
 
 const CACHE_PREFIX = 'ui-themes-v';
 
 export class ThemeEngine {
   #basePath;
   #manifest = null;
+  #data = null;
+  #stored = {};
+  #state = null;
+  #appDefault = null;
   #appGlyphSvg = null;
-  #defaultTheme = null;
   #mql = null;
   #onOsChange = null;
-  #activeId = null;
 
   /**
+   * The app's default theme is read from data-app-default on the theme-init.js tag, so both always agree.
    * @param {object} [options]
    * @param {string} [options.basePath='./vendor/ui-themes'] Base URL to vendored ui-themes folder
-   * @param {string} [options.defaultTheme] Fallback theme ID (overrides manifest default)
    * @param {string} [options.appGlyphSvg] Monochrome SVG markup using {{bg}} and {{accent}} tokens for dynamic favicon
    */
-  constructor({ basePath = './vendor/ui-themes', defaultTheme = null, appGlyphSvg = null } = {}) {
+  constructor({ basePath = './vendor/ui-themes', appGlyphSvg = null } = {}) {
     this.#basePath = basePath.replace(/\/+$/, '');
-    this.#defaultTheme = defaultTheme;
     this.#appGlyphSvg = appGlyphSvg;
   }
 
-  /** Load manifest, purge stale runtime caches, bind OS listener, and apply initial theme. */
+  /** Load manifest, tidy saved choices, follow the device setting and apply. */
   async init(manifestData = null) {
     this.#manifest = manifestData || await this.#fetchManifest();
+    this.#data = {
+      defaultTheme: this.#manifest.defaultTheme,
+      aliases: this.#manifest.aliases,
+      themes: Object.fromEntries(this.#manifest.themes.map((t) => [t.id, t])),
+    };
+    this.#appDefault = document.querySelector('script[data-app-default]')?.dataset.appDefault;
+    this.#stored = Object.fromEntries(
+      Object.entries(STORAGE_KEYS).map(([name, key]) => [name, this.#readStorage(key)])
+    );
+    this.#migrate();
     await this.#purgeOldCaches();
 
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      this.#mql = window.matchMedia('(prefers-color-scheme: dark)');
-      this.#onOsChange = () => {
-        if (this.getPreference() === 'auto') {
-          this.#applyResolved(this.#resolveAutoTheme());
-        }
-      };
-      this.#mql.addEventListener('change', this.#onOsChange);
-    }
+    this.#mql = window.matchMedia('(prefers-color-scheme: dark)');
+    this.#onOsChange = () => this.#apply();
+    this.#mql.addEventListener('change', this.#onOsChange);
 
-    const pref = this.getPreference();
-    const target = pref === 'auto' ? this.#resolveAutoTheme() : this.#resolveThemeId(pref);
-    await this.#applyResolved(target);
+    this.#apply();
     return this.getState();
   }
 
-  /** Switch to a specific theme ID or "auto" (Follow OS). */
-  async setTheme(idOrAuto) {
-    if (!this.#manifest) throw new Error('ThemeEngine: call init() before setTheme().');
+  /** Choose the theme. Unknown ids are ignored. */
+  setTheme(id) {
+    const real = this.#canonical(id);
+    if (real) this.#save('theme', real);
+    return this.#apply();
+  }
 
-    if (idOrAuto === 'auto') {
-      this.#writeStorage(STORAGE_KEYS.mode, 'auto');
-      await this.#applyResolved(this.#resolveAutoTheme());
-      return this.getState();
+  /** Choose a different theme for night, or null to turn that off. */
+  setNightTheme(id) {
+    if (id === null) this.#save('night', null);
+    else {
+      const real = this.#canonical(id);
+      if (real && this.#data.themes[real].modes.includes('dark')) this.#save('night', real);
     }
-
-    const resolvedId = this.#resolveThemeId(idOrAuto);
-    const meta = this.#getThemeMeta(resolvedId);
-
-    this.#writeStorage(STORAGE_KEYS.mode, resolvedId);
-    if (meta?.mode === 'light') this.#writeStorage(STORAGE_KEYS.lightSlot, resolvedId);
-    if (meta?.mode === 'dark') this.#writeStorage(STORAGE_KEYS.darkSlot, resolvedId);
-
-    await this.#applyResolved(resolvedId);
-    return this.getState();
+    return this.#apply();
   }
 
-  /** Set the Light or Dark slot used when preference is "auto". */
-  async setAutoSlot(mode, themeId) {
-    if (mode !== 'light' && mode !== 'dark') return;
-    const resolvedId = this.#resolveThemeId(themeId);
-    const meta = this.#getThemeMeta(resolvedId);
-    if (!meta || meta.mode !== mode) return;
-
-    const key = mode === 'dark' ? STORAGE_KEYS.darkSlot : STORAGE_KEYS.lightSlot;
-    this.#writeStorage(key, resolvedId);
-
-    if (this.getPreference() === 'auto') {
-      await this.#applyResolved(this.#resolveAutoTheme());
-    }
-  }
-
-  getPreference() {
-    return this.#readStorage(STORAGE_KEYS.mode) || 'auto';
-  }
-
-  getActiveTheme() {
-    return this.#getThemeMeta(this.#activeId);
+  /** "auto" follows the device; "light" or "dark" forces day or night. */
+  setColorMode(mode) {
+    if (mode === 'auto' || mode === 'light' || mode === 'dark') this.#save('colorMode', mode);
+    return this.#apply();
   }
 
   getThemes() {
-    return this.#manifest?.themes ? [...this.#manifest.themes] : [];
+    return this.#manifest ? [...this.#manifest.themes] : [];
   }
 
   getState() {
-    return {
-      preference: this.getPreference(),
-      activeId: this.#activeId,
-      active: this.getActiveTheme(),
-      lightSlot: this.#resolveSlot('light'),
-      darkSlot: this.#resolveSlot('dark'),
-    };
+    return { ...this.#state, theme: this.#data.themes[this.#state.activeId] };
   }
 
   destroy() {
@@ -114,93 +86,52 @@ export class ThemeEngine {
     }
   }
 
+  #canonical(id) {
+    const real = this.#data.aliases[id] ?? id;
+    return Object.hasOwn(this.#data.themes, real) ? real : null;
+  }
+
+  /** Rewrite 1.0 values and retired ids once. Unrecognised values are left alone. */
+  #migrate() {
+    const { theme, night, legacyLight } = this.#stored;
+    if (!theme || theme === 'auto') {
+      const pick = this.#canonical(legacyLight);
+      if (pick || theme === 'auto') this.#save('theme', pick);
+    } else if (this.#canonical(theme) && this.#canonical(theme) !== theme) {
+      this.#save('theme', this.#canonical(theme));
+    }
+    if (this.#canonical(night) && this.#canonical(night) !== night) this.#save('night', this.#canonical(night));
+    this.#save('legacyLight', null);
+    try { localStorage.removeItem('ui-theme-dark'); } catch { /* ignore */ }
+  }
+
+  /** Kept in memory too, so choices still work when storage is blocked. */
+  #save(name, value) {
+    this.#stored[name] = value;
+    try {
+      if (value === null) localStorage.removeItem(STORAGE_KEYS[name]);
+      else localStorage.setItem(STORAGE_KEYS[name], value);
+    } catch { /* ignore */ }
+  }
+
+  #apply() {
+    this.#state = resolve(this.#data, this.#stored, {
+      appDefault: this.#appDefault,
+      deviceDark: this.#mql.matches,
+    });
+    const meta = this.#data.themes[this.#state.activeId];
+    document.documentElement.setAttribute('data-theme', meta.id);
+    document.documentElement.setAttribute('data-mode', this.#state.mode);
+    requestAnimationFrame(() => this.syncBrowserChrome());
+    this.#lazyCacheAssets(meta);
+    window.dispatchEvent(new CustomEvent('ui-theme:change', { detail: this.getState() }));
+    return this.getState();
+  }
+
   async #fetchManifest() {
     const res = await fetch(`${this.#basePath}/themes/manifest.json`);
     if (!res.ok) throw new Error(`ThemeEngine: failed to load manifest (${res.status})`);
     return res.json();
-  }
-
-  #resolveThemeId(rawId) {
-    if (!rawId) return this.#fallbackId();
-    const aliased = this.#manifest?.aliases?.[rawId] || rawId;
-    if (this.#getThemeMeta(aliased)) {
-      if (aliased !== rawId && this.#readStorage(STORAGE_KEYS.mode) === rawId) {
-        this.#writeStorage(STORAGE_KEYS.mode, aliased);
-      }
-      return aliased;
-    }
-    return this.#fallbackId();
-  }
-
-  #resolveAutoTheme() {
-    const isDark = Boolean(this.#mql?.matches);
-    return this.#resolveSlot(isDark ? 'dark' : 'light');
-  }
-
-  #resolveSlot(mode) {
-    const key = mode === 'dark' ? STORAGE_KEYS.darkSlot : STORAGE_KEYS.lightSlot;
-    const saved = this.#readStorage(key);
-    const resolved = saved ? this.#manifest?.aliases?.[saved] || saved : null;
-    const meta = this.#getThemeMeta(resolved);
-    if (meta && meta.mode === mode) return meta.id;
-
-    const manifestDefault = mode === 'dark'
-      ? this.#manifest?.defaultDark
-      : this.#manifest?.defaultLight;
-
-    if (this.#getThemeMeta(manifestDefault)) return manifestDefault;
-    return this.#fallbackId();
-  }
-
-  #fallbackId() {
-    if (this.#defaultTheme && this.#getThemeMeta(this.#defaultTheme)) {
-      return this.#defaultTheme;
-    }
-    if (this.#manifest?.defaultLight && this.#getThemeMeta(this.#manifest.defaultLight)) {
-      return this.#manifest.defaultLight;
-    }
-    return this.#manifest?.themes?.[0]?.id || 'earthy-forest';
-  }
-
-  #getThemeMeta(id) {
-    return this.#manifest?.themes?.find((t) => t.id === id) || null;
-  }
-
-  async #applyResolved(themeId) {
-    const meta = this.#getThemeMeta(themeId);
-    if (!meta) return;
-
-    await this.#ensureThemeStylesheet(meta);
-    document.documentElement.setAttribute('data-theme', meta.id);
-    this.#activeId = meta.id;
-
-    requestAnimationFrame(() => {
-      this.syncBrowserChrome();
-    });
-
-    this.#lazyCacheAssets(meta);
-
-    window.dispatchEvent(new CustomEvent('ui-theme:change', {
-      detail: this.getState(),
-    }));
-  }
-
-  #ensureThemeStylesheet(meta) {
-    const href = `${this.#basePath}/${meta.assets.tokens}`;
-    const existing = document.querySelector(`link[data-ui-theme="${meta.id}"]`)
-      || document.querySelector(`link[rel="stylesheet"][href$="${meta.assets.tokens}"]`);
-
-    if (existing) return Promise.resolve();
-
-    return new Promise((resolve) => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = href;
-      link.dataset.uiTheme = meta.id;
-      link.onload = () => resolve();
-      link.onerror = () => resolve();
-      document.head.appendChild(link);
-    });
   }
 
   async #lazyCacheAssets(meta) {
@@ -278,9 +209,5 @@ export class ThemeEngine {
 
   #readStorage(key) {
     try { return localStorage.getItem(key); } catch { return null; }
-  }
-
-  #writeStorage(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* ignore */ }
   }
 }

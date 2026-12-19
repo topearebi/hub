@@ -1,26 +1,31 @@
 declare module '*/vendor/ui-themes/js/theme-engine.js' {
   export interface ThemeEngineOptions {
     basePath?: string;
-    defaultTheme?: string | null;
     appGlyphSvg?: string | null;
   }
 
+  export interface ThemeRecord {
+    id: string;
+    name: string;
+    modes: readonly string[];
+  }
+
   export interface ThemeEngineState {
-    preference: string;
-    activeId: string | null;
-    active: { id: string; name: string; mode: string; pair: string } | null;
-    lightSlot: string;
-    darkSlot: string;
+    themeId: string;
+    nightThemeId: string | null;
+    colorMode: 'auto' | 'light' | 'dark';
+    activeId: string;
+    mode: 'light' | 'dark';
+    theme: ThemeRecord;
   }
 
   export class ThemeEngine {
     constructor(options?: ThemeEngineOptions);
     init(manifestData?: unknown): Promise<ThemeEngineState>;
-    setTheme(idOrAuto: string): Promise<ThemeEngineState>;
-    setAutoSlot(mode: 'light' | 'dark', themeId: string): Promise<void>;
-    getPreference(): string;
-    getActiveTheme(): ThemeEngineState['active'];
-    getThemes(): Array<{ id: string; name: string; mode: string; pair: string }>;
+    setTheme(id: string): ThemeEngineState;
+    setNightTheme(id: string | null): ThemeEngineState;
+    setColorMode(mode: 'auto' | 'light' | 'dark'): ThemeEngineState;
+    getThemes(): ThemeRecord[];
     getState(): ThemeEngineState;
     syncBrowserChrome(): void;
     destroy(): void;
