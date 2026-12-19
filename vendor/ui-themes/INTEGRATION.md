@@ -57,3 +57,40 @@ Choices: `setTheme(id)`, `setNightTheme(id | null)`, `setColorMode('auto' | 'lig
 Precache `theme-init.js`, `all.css`, `contract.css`, `core.css`, `manifest.json`, `resolve.js`,
 `theme-engine.js`, `audio-engine.js` if used, and each theme's `assets.tokens` from the manifest. Fonts and motifs
 are cached on first use. Bump the app's cache version after every sync.
+
+## 6. Appearance controls (`js/appearance.js`)
+
+`mountAppearance(engine, controls)` renders the standard appearance controls against an initialised `ThemeEngine`
+and calls its setters back. It is a view: it holds no rules and no storage, and it is optional.
+
+- Pass the elements the app owns; a control appears when its element is passed and is omitted otherwise.
+- `themeSelect` and `modeControl` are `<select>`s (filled from `engine.getThemes()` and `auto`/`light`/`dark`);
+  `nightSelect` is a `<select>` of `None` plus themes whose `modes` include `dark`; `cycleButton` and `modeButton`
+  are `<button>`s.
+- `mountAppearance` owns ARIA state on the elements it binds (`aria-pressed`/`aria-label`); the host app owns the
+  visible copy and any announcement strategy. Pass `labels` to translate the strings it sets.
+- The engine stays the only switchboard. On `ui-theme:change`, re-render only what the engine does not (labels,
+  text); read `engine.getState()` for `themeId`, `nightThemeId`, `colorMode`, `activeId`, `mode`, `theme`.
+
+```js
+import { mountAppearance } from './vendor/ui-themes/js/appearance.js';
+mountAppearance(engine, {
+  themeSelect: document.querySelector('#theme'),
+  modeControl: document.querySelector('#mode'),
+  nightSelect: document.querySelector('#night'), // optional
+  cycleButton: document.querySelector('#cycle'), // optional
+  modeButton: document.querySelector('#toggle'), // optional
+});
+```
+
+## 7. Sync checklist (every ui-themes release)
+
+For each app that vendors ui-themes:
+
+1. `cd <ui-themes-dir> && node scripts/sync.js <app-dir>` and confirm the lock version and commit.
+2. Bump the app's Service Worker cache version.
+3. Run the app's own checks (Hub: `typecheck`, `lint`, `test`, `check:contrast`, `build`, `check:bundle`; others as
+   they define them).
+4. Check the four rules: the engine is the only switchboard; the generated `theme-init.js` is the pre-paint; storage
+   is the three keys; controls go through `mountAppearance`.
+5. Load the app (both device settings, then offline) and publish.

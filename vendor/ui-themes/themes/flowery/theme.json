@@ -6,7 +6,7 @@
   "recommendedFor": ["long reading", "journalling and planning", "light task and list use", "gentle focus sessions", "personal and craft spaces"],
   "contract": "2.0",
   "modes": ["light", "dark"],
-  "aliases": ["botanical"],
+  "aliases": ["botanical", "reading-lamp"],
   "assets": { "tokens": "tokens.css", "font": "font.woff2", "fontReading": "font-reading.woff2", "motifs": "motifs.svg" },
   "celebration": "petals",
   "sound": {

@@ -6,7 +6,7 @@
   "recommendedFor": ["code and technical writing", "task management", "long reading", "dense reference work", "rapid recall drills"],
   "contract": "2.0",
   "modes": ["light", "dark"],
-  "aliases": ["typewriter"],
+  "aliases": ["typewriter", "monograph-index"],
   "assets": { "tokens": "tokens.css", "font": "font.woff2", "fontMono": "font-mono.woff2", "fontMonoBold": "font-mono-bold.woff2", "fontReading": "font-reading.woff2" },
   "celebration": "stamp",
   "sound": {

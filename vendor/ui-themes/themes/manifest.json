@@ -1,11 +1,14 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "defaultTheme": "earthy-forest",
   "aliases": {
     "earthy": "earthy-forest",
     "forest": "earthy-forest",
+    "tabbed-manual": "earthy-forest",
     "typewriter": "monograph",
+    "monograph-index": "monograph",
     "botanical": "flowery",
+    "reading-lamp": "flowery",
     "magic-midnight": "magic"
   },
   "defaultSound": {

@@ -14,6 +14,7 @@ export class ThemeEngine {
   #appGlyphSvg = null;
   #mql = null;
   #onOsChange = null;
+  #onStorage = null;
 
   /**
    * The app's default theme is read from data-app-default on the theme-init.js tag, so both always agree.
@@ -44,6 +45,18 @@ export class ThemeEngine {
     this.#mql = window.matchMedia('(prefers-color-scheme: dark)');
     this.#onOsChange = () => this.#apply();
     this.#mql.addEventListener('change', this.#onOsChange);
+
+    // Another tab changing a saved choice fires `storage` here (never in the tab that made the change).
+    this.#onStorage = (event) => {
+      if (event.key !== null && !Object.values(STORAGE_KEYS).includes(event.key)) return;
+      this.#stored = Object.fromEntries(
+        Object.entries(STORAGE_KEYS).map(([name, key]) => [name, this.#readStorage(key)])
+      );
+      this.#apply();
+    };
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', this.#onStorage);
+    }
 
     this.#apply();
     return this.getState();
@@ -83,6 +96,9 @@ export class ThemeEngine {
   destroy() {
     if (this.#mql && this.#onOsChange) {
       this.#mql.removeEventListener('change', this.#onOsChange);
+    }
+    if (this.#onStorage && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('storage', this.#onStorage);
     }
   }
 

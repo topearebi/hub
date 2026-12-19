@@ -6,7 +6,7 @@
   "recommendedFor": ["long reading", "steady everyday focus", "warm or mixed ambient light"],
   "contract": "2.0",
   "modes": ["light", "dark"],
-  "aliases": ["earthy", "forest"],
+  "aliases": ["earthy", "forest", "tabbed-manual"],
   "assets": { "tokens": "tokens.css", "font": "font.woff2", "fontReading": "font-reading.woff2", "motifs": "motifs.svg" },
   "celebration": "leaves",
   "sound": {

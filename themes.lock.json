@@ -1,12 +1,13 @@
 {
   "name": "ui-themes",
-  "version": "2.0.0",
-  "commit": "4c8c0809df413382e1bf7d3174f243a2aadec51e",
-  "syncedAt": "2026-12-19T19:51:43.094Z",
-  "integrity": "sha256-21361bbd1530b582cf506022a9b2087eba09c438e60057ceb25c07894527f542",
-  "fileCount": 38,
+  "version": "2.1.0",
+  "commit": "176b20f07e039a29ef7b14e3068805eb6328356f",
+  "syncedAt": "2026-12-19T22:11:17.405Z",
+  "integrity": "sha256-2c54a1dd49cef0c36c2420717dccbaea9b148fd51a0d767e6b37656068e0caf9",
+  "fileCount": 39,
   "files": [
     "INTEGRATION.md",
+    "js/appearance.js",
     "js/audio-engine.js",
     "js/resolve.js",
     "js/theme-engine.js",
