@@ -53,12 +53,9 @@ describe('tokens.css ui-themes v1.0.0 contract', () => {
     }
   });
 
-  it('imports ui-themes contract, core, and all theme stylesheets', () => {
+  it('imports ui-themes contract and core without hardcoding theme packs', () => {
     expect(HUB_TOKENS_CSS).toContain('vendor/ui-themes/tokens/contract.css');
     expect(HUB_TOKENS_CSS).toContain('vendor/ui-themes/tokens/core.css');
-    expect(HUB_TOKENS_CSS).toContain('vendor/ui-themes/themes/earthy-forest/tokens.css');
-    expect(HUB_TOKENS_CSS).toContain('vendor/ui-themes/themes/monograph/tokens.css');
-    expect(HUB_TOKENS_CSS).toContain('vendor/ui-themes/themes/flowery/tokens.css');
-    expect(HUB_TOKENS_CSS).toContain('vendor/ui-themes/themes/magic/tokens.css');
+    expect(HUB_TOKENS_CSS).not.toMatch(/vendor\/ui-themes\/themes\/.+\/tokens\.css/);
   });
 });

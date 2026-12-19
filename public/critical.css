@@ -8,10 +8,6 @@
  * Inline `<style>` blocks are forbidden by AGENTS.md, hence an external file.
  * Values mirror `--bg-app` from DESIGN.md §2.2.
  */
-:root {
-  color-scheme: light dark;
-}
-
 html {
   background-color: #f3f2e9;
 }

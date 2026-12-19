@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 import { precachePlugin } from './scripts/vite-plugin-precache';
+import { uiThemesPlugin } from './scripts/vite-plugin-ui-themes';
 
 /**
  * Vite + Vitest configuration for Hub.
@@ -11,6 +12,7 @@ import { precachePlugin } from './scripts/vite-plugin-precache';
 export default defineConfig({
   base: './',
   plugins: [
+    uiThemesPlugin(),
     precachePlugin(),
     {
       name: 'hub-dev-csp',

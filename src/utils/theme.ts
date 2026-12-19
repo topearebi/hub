@@ -1,13 +1,12 @@
 /**
  * Hub visual-theme controller
  * ---------------------------
- * Powered by `ui-themes` v1.0.0 (`vendor/ui-themes/themes/manifest.json`).
- * Keeps Hub's `AppConfig` theme preference, `localStorage['ui-theme']` (for
- * pre-paint `public/theme-init.js`), `<meta name="theme-color">`, and
- * `document.documentElement` attributes in sync.
+ * Delegates runtime stylesheet loading, chrome sync (`theme-color`, `#ui-favicon`),
+ * and theme registry resolution to `vendor/ui-themes/js/theme-engine.js`.
  */
 
 import manifest from '../../vendor/ui-themes/themes/manifest.json';
+import { ThemeEngine } from '../../vendor/ui-themes/js/theme-engine.js';
 
 export type ColorModePreference = 'auto' | 'light' | 'dark';
 export type ResolvedColorMode = 'light' | 'dark';
@@ -28,6 +27,16 @@ const LEGACY_ALIASES: Readonly<Record<string, string>> = {
   'reading-lamp': 'flowery',
 };
 
+const HUB_GLYPH_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+  '<rect width="512" height="512" rx="96" fill="{{bg}}"/>' +
+  '<g fill="{{accent}}">' +
+  '<rect x="124" y="124" width="64" height="264" rx="12"/>' +
+  '<rect x="324" y="124" width="64" height="264" rx="12"/>' +
+  '<rect x="188" y="228" width="136" height="56" rx="8"/>' +
+  '<rect x="228" y="124" width="56" height="56" rx="12"/>' +
+  '</g></svg>';
+
 export const DEFAULT_VISUAL_THEME: string = manifest.defaultLight || 'earthy-forest';
 export const DEFAULT_DARK_THEME: string = manifest.defaultDark || 'magic';
 
@@ -43,6 +52,20 @@ export const VISUAL_THEMES: readonly VisualThemeMeta[] = Object.freeze(
     }),
   ),
 );
+
+let enginePromise: Promise<ThemeEngine> | null = null;
+
+function getThemeEngine(): Promise<ThemeEngine> {
+  if (enginePromise) return enginePromise;
+  const engine = new ThemeEngine({
+    basePath: './vendor/ui-themes',
+    defaultTheme: DEFAULT_VISUAL_THEME,
+    appGlyphSvg: HUB_GLYPH_SVG,
+  });
+  const pending = engine.init(manifest).then(() => engine);
+  enginePromise = pending;
+  return pending;
+}
 
 export function isVisualThemeId(value: unknown): value is string {
   return typeof value === 'string' && VISUAL_THEMES.some((t) => t.id === value);
@@ -73,19 +96,6 @@ export function resolveColorMode(pref: ColorModePreference = 'auto'): ResolvedCo
   return 'light';
 }
 
-function syncBrowserChrome(): void {
-  if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return;
-  const cs = getComputedStyle(document.documentElement);
-  const themeColor = cs.getPropertyValue('--theme-color').trim();
-  if (!themeColor) return;
-
-  document.documentElement.style.backgroundColor = themeColor;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute('content', themeColor);
-  }
-}
-
 export function applyVisualTheme(
   visualTheme: unknown,
   modePref: ColorModePreference = 'auto',
@@ -97,7 +107,7 @@ export function applyVisualTheme(
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', activeMeta.id);
     document.documentElement.setAttribute('data-mode', activeMeta.mode);
-    syncBrowserChrome();
+    void getThemeEngine().then((engine) => engine.setTheme(activeMeta.id));
   }
 
   try {

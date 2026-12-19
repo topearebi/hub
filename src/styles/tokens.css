@@ -10,10 +10,6 @@
 
 @import '../../vendor/ui-themes/tokens/contract.css';
 @import '../../vendor/ui-themes/tokens/core.css';
-@import '../../vendor/ui-themes/themes/earthy-forest/tokens.css';
-@import '../../vendor/ui-themes/themes/monograph/tokens.css';
-@import '../../vendor/ui-themes/themes/flowery/tokens.css';
-@import '../../vendor/ui-themes/themes/magic/tokens.css';
 
 @font-face {
   font-family: 'Public Sans';
