@@ -68,7 +68,7 @@
     --motion-distance: 1;
 
     /* --- Tier 2 Opt-In Modules --- */
-    --font-reading: "Newsreader", Charter, Georgia, "Times New Roman", var(--font-cjk-sans, serif);
+    --font-reading: "Newsreader", "Iowan Old Style", "Times New Roman", "Liberation Serif", var(--font-cjk-serif, serif);
     --reading-line-height: 1.72;
     --highlight-bg: oklch(91.5% 0.070 95);
     --bg-pattern: none;

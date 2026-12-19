@@ -4,7 +4,7 @@
    ui-themes rules safely below Tailwind CSS v4 @layer utilities.
    ========================================================================== */
 
-@layer ui-themes.contract, ui-themes.theme, ui-themes.compat;
+@layer ui-themes.contract, ui-themes.theme, ui-themes.compat, ui-themes.motion;
 
 @layer ui-themes.contract {
   :root {
@@ -100,7 +100,7 @@
     /* ======================================================================
        Tier 2 Opt-In Module Fallbacks (safe defaults when a theme omits them)
        ====================================================================== */
-    --font-reading: Georgia, Charter, "Times New Roman", var(--font-cjk-sans, serif);
+    --font-reading: Georgia, Charter, "Times New Roman", var(--font-cjk-serif, serif);
     --reading-line-height: 1.72;
     --highlight-bg: color-mix(in oklab, var(--status-warn) 32%, var(--bg-surface));
     --bg-pattern: none;

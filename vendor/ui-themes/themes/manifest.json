@@ -13,6 +13,9 @@
     {
       "id": "earthy-forest",
       "name": "Earthy Forest",
+      "tagline": "Warm linen paper, deep moss, and low-glare calm",
+      "description": "Sun-dappled moss accents on warm parchment surfaces with soft organic corners and subtle botanical texture. Designed for calm, low-glare reading and steady everyday focus.",
+      "recommendedFor": ["ReadOver", "Hub", "Rally"],
       "mode": "light",
       "pair": "magic",
       "audioProfile": "earthy",
@@ -29,6 +32,9 @@
     {
       "id": "monograph",
       "name": "Monograph",
+      "tagline": "Cotton-rag paper, crisp ink, and vermilion marks",
+      "description": "High-precision archival paper with sharp editorial corners, monospace timers, and no background pattern. Built for distraction-free essays, dense lists, and fast drills.",
+      "recommendedFor": ["ReadOver", "Hub", "Reflex"],
       "mode": "light",
       "pair": "magic",
       "audioProfile": "monograph",
@@ -44,6 +50,9 @@
     {
       "id": "flowery",
       "name": "Flowery",
+      "tagline": "Soft petal blush paired with deep mulberry ink",
+      "description": "Delicately tinted stationery surfaces anchored by high-contrast plum-mulberry ink, rounded petal corners, and a faint blossom pattern. Warm and expressive without sacrificing readability.",
+      "recommendedFor": ["ReadOver", "Rally", "Hub"],
       "mode": "light",
       "pair": "magic",
       "audioProfile": "flowery",
@@ -60,6 +69,9 @@
     {
       "id": "magic",
       "name": "Magic",
+      "tagline": "Velvet indigo dark mode with candlelight gold",
+      "description": "Deep indigo-plum surfaces (no pure black) with warm starlight ink and gold accents for low-glare use at night. Optional faint starfield texture for focus sessions.",
+      "recommendedFor": ["ReadOver", "Rally", "Hub", "Reflex"],
       "mode": "dark",
       "pair": "earthy-forest",
       "audioProfile": "magic",
@@ -189,6 +201,81 @@
       "whenToUse": "Foreground text/icons on --status-warn.",
       "whenNotToUse": "Do not assume light ink; yellow fills require dark ink.",
       "contrastPairs": ["--status-warn"]
+    },
+    "--font-ui": {
+      "role": "typography",
+      "whenToUse": "All interface text: body, headings, labels, and controls.",
+      "whenNotToUse": "Do not use for long-form reading (use --font-reading) or replace with a hardcoded family."
+    },
+    "--font-mono": {
+      "role": "typography",
+      "whenToUse": "Timers, counters, code, and columns of figures.",
+      "whenNotToUse": "Do not use for body copy or labels. No mono font file is bundled, so glyphs vary by device."
+    },
+    "--radius-sm": {
+      "role": "geometry",
+      "whenToUse": "Inputs, tags, and compact controls.",
+      "whenNotToUse": "Do not use on cards or modals."
+    },
+    "--radius-md": {
+      "role": "geometry",
+      "whenToUse": "Cards, panels, and buttons.",
+      "whenNotToUse": "Do not use on modals or drawers (use --radius-lg)."
+    },
+    "--radius-lg": {
+      "role": "geometry",
+      "whenToUse": "Modals, drawers, and prominent containers.",
+      "whenNotToUse": "Do not use on small controls, where it distorts the shape."
+    },
+    "--border-width": {
+      "role": "elevation",
+      "whenToUse": "Stroke width for card, input, and divider borders.",
+      "whenNotToUse": "Do not use for the keyboard focus outline (core.css fixes it at 2px)."
+    },
+    "--shadow-elevated": {
+      "role": "elevation",
+      "whenToUse": "Layers that float on --bg-elevated: modals, popovers, dropdowns.",
+      "whenNotToUse": "Do not use on flat cards, or as a colored glow."
+    },
+    "--motion-duration": {
+      "role": "motion",
+      "whenToUse": "Base transition time. Transitions normally use --motion-time, which is this value scaled by --motion-scalar.",
+      "whenNotToUse": "Do not use it unscaled in transitions: that skips motion profiles and reduced motion."
+    },
+    "--motion-ease": {
+      "role": "motion",
+      "whenToUse": "Easing curve for transitions and entrances.",
+      "whenNotToUse": "Do not replace with a hardcoded curve."
+    },
+    "--motion-scalar": {
+      "role": "motion",
+      "whenToUse": "Time multiplier, set by data-motion-profile on <body> and by reduced motion.",
+      "whenNotToUse": "Do not set it in app CSS."
+    },
+    "--motion-distance": {
+      "role": "motion",
+      "whenToUse": "Multiply every movement distance by this, e.g. calc(12px * var(--motion-distance)).",
+      "whenNotToUse": "Do not set it in app CSS or hardcode movement distances."
+    },
+    "--font-reading": {
+      "role": "reading",
+      "whenToUse": "Long-form passages in Reading Mode (ReadOver).",
+      "whenNotToUse": "Do not use for controls. The named serif is not bundled: without a local copy it falls back to a per-theme serif stack."
+    },
+    "--reading-line-height": {
+      "role": "reading",
+      "whenToUse": "Line height for --font-reading passages.",
+      "whenNotToUse": "Do not use for UI labels, buttons, or dense lists."
+    },
+    "--highlight-bg": {
+      "role": "reading",
+      "whenToUse": "Background for highlighted or currently-read text, with --text-primary.",
+      "whenNotToUse": "Do not use for buttons, selection states (use --accent-soft), or warnings."
+    },
+    "--bg-pattern": {
+      "role": "ambient",
+      "whenToUse": "Optional background-image on the app canvas (Rally, Hub). Monograph sets it to none.",
+      "whenNotToUse": "Do not apply in ReadOver or behind long-form text."
     }
   }
 }

@@ -2,6 +2,8 @@
    ui-themes v1.0.0 — Theme-Agnostic Core Utilities & Motion Budgets
    ========================================================================== */
 
+@layer ui-themes.contract, ui-themes.theme, ui-themes.compat, ui-themes.motion;
+
 @layer ui-themes.contract {
   :root {
     /* Native OS CJK stack (zero web-font payload; pair with explicit BCP-47 lang tags) */
@@ -10,6 +12,12 @@
       "Microsoft YaHei", "Microsoft JhengHei", "Apple SD Gothic Neo",
       "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK KR", sans-serif;
 
+    /* Native CJK serif stack for reading text; ends in a generic serif */
+    --font-cjk-serif:
+      "Hiragino Mincho ProN", "Songti SC", "Songti TC", "Yu Mincho",
+      "SimSun", "AppleMyungjo",
+      "Noto Serif CJK JP", "Noto Serif CJK SC", "Noto Serif CJK KR", serif;
+
     /* Theme-agnostic spacing scale */
     --space-1: 0.25rem;
     --space-2: 0.5rem;
@@ -17,11 +25,6 @@
     --space-4: 1rem;
     --space-6: 1.5rem;
     --space-8: 2rem;
-
-    /* Computed motion helpers consumed by app transitions */
-    --motion-time: calc(var(--motion-duration) * var(--motion-scalar));
-    --motion-shift-sm: calc(4px * var(--motion-distance));
-    --motion-shift-md: calc(12px * var(--motion-distance));
   }
 
   /* Baseline canvas binding */
@@ -37,7 +40,11 @@
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
+}
 
+/* Motion sits above the theme layer: themes declare --motion-scalar: 1 on
+   <html>, which must not override app profiles or reduced motion. */
+@layer ui-themes.motion {
   /* --- Per-App Cognitive Motion Budgets (apply on <body>) --- */
   [data-motion-profile="readover"] {
     --motion-scalar: 0.4;
@@ -60,7 +67,9 @@
   }
 
   /* --- "Degrade, Not Delete" Reduced Motion --- */
-  [data-motion="reduced"] {
+  [data-motion="reduced"],
+  [data-motion="reduced"] [data-motion-profile],
+  [data-motion="reduced"] [data-theme] {
     --motion-scalar: 0.001;
     --motion-distance: 0;
   }
@@ -71,6 +80,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     :root,
+    [data-theme],
     [data-motion-profile] {
       --motion-scalar: 0.001;
       --motion-distance: 0;
@@ -79,5 +89,15 @@
     [data-ambient-loop] {
       animation-play-state: paused !important;
     }
+  }
+
+  /* Computed helpers, recalculated wherever the inputs can change */
+  :root,
+  [data-theme],
+  [data-motion-profile],
+  [data-motion] {
+    --motion-time: calc(var(--motion-duration) * var(--motion-scalar));
+    --motion-shift-sm: calc(4px * var(--motion-distance));
+    --motion-shift-md: calc(12px * var(--motion-distance));
   }
 }

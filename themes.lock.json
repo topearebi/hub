@@ -1,9 +1,9 @@
 {
   "name": "ui-themes",
   "version": "1.0.0",
-  "commit": "c196d55789d22cfc3157aa3643fa8890e640fc67",
-  "syncedAt": "2026-12-19T00:19:59.009Z",
-  "integrity": "sha256-30589da3ed6a1f09f1c640cd56048fdec4dec28e09a4437cb52629042b72192e",
+  "commit": "6499223f91eddfcec5b5a3729932c4d62a547da6",
+  "syncedAt": "2026-12-19T13:03:37.163Z",
+  "integrity": "sha256-db4bd89b3b3f6852e8d3ee9364ac85e7e42da2ce5a109783544dd125452450fa",
   "fileCount": 21,
   "files": [
     "INTEGRATION.md",
