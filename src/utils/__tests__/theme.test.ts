@@ -124,7 +124,7 @@ describe('visual theme adapter', () => {
     const modeButton = document.createElement('button');
     const view = mountAppearance(engine, { themeSelect, modeControl, cycleButton, modeButton });
 
-    expect(themeSelect.options).toHaveLength(4);
+    expect(themeSelect.options).toHaveLength(5);
     expect([...modeControl.options].map((option) => option.value)).toEqual([
       'auto',
       'light',
